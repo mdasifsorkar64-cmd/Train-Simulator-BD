@@ -1,0 +1,50 @@
+name: Train Simulator BD Android Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Build Android Debug APK
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.4.1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Setup Godot templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/
+          mkdir -p ~/.config/
+          if [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot ~/.config/
+          fi
+          if [ -d /root/.local/share/godot/export_templates/4.4.1.stable ]; then
+            cp -a /root/.local/share/godot/export_templates/4.4.1.stable ~/.local/share/godot/export_templates/
+          fi
+
+      - name: Import and validate project
+        run: |
+          godot --headless --editor --path . --quit
+
+      - name: Export Android Debug APK
+        run: |
+          mkdir -p build/android
+          godot --headless --path . --verbose --export-debug "Android Debug" build/android/Train-Simulator-BD.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Train-Simulator-BD-Android
+          path: build/android/Train-Simulator-BD.apk
+          if-no-files-found: error
+          retention-days: 14
