@@ -1,6 +1,13 @@
 # Train Simulator BD
-Bangladesh Railway 3D Train Simulator
-- Offline gameplay
-- Realistic 3D train cab
-- Bangladesh railway routes
-- Passenger and freight modes
+
+A 3D Bangladesh railway simulator prototype built with Godot 4.
+
+Current prototype flow:
+Logo → Route selection → Train selection → Coach setup →
+Passenger boarding → Signal → Driver cab → Driving → Completion.
+
+This prototype uses demo route and train labels. Verified Bangladesh Railway
+route, station, train and timetable data must be added before claiming
+real-world accuracy.
+
+Offline-first project. No runtime API or server dependency.
