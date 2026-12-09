@@ -15,22 +15,29 @@ jobs:
     container:
       image: barichello/godot-ci:4.4.1
 
+    env:
+      HOME: /root
+      ANDROID_HOME: /usr/lib/android-sdk
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           lfs: true
 
-      - name: Setup Godot templates
+      - name: Check Android build environment
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/
-          mkdir -p ~/.config/
-          if [ -d /root/.config/godot ]; then
-            cp -a /root/.config/godot ~/.config/
-          fi
-          if [ -d /root/.local/share/godot/export_templates/4.4.1.stable ]; then
-            cp -a /root/.local/share/godot/export_templates/4.4.1.stable ~/.local/share/godot/export_templates/
-          fi
+          echo "=== GODOT ==="
+          godot --version
+          echo "=== JAVA ==="
+          java -version
+          echo "=== ANDROID SDK ==="
+          ls /usr/lib/android-sdk
+          echo "=== EXPORT TEMPLATES ==="
+          ls -la /root/.local/share/godot/export_templates/4.4.1.stable/
+          echo "=== EDITOR SETTINGS ==="
+          cat /root/.config/godot/editor_settings-4.4.tres
 
       - name: Import and validate project
         run: |
@@ -39,7 +46,10 @@ jobs:
       - name: Export Android Debug APK
         run: |
           mkdir -p build/android
-          godot --headless --path . --verbose --export-debug "Android Debug" build/android/Train-Simulator-BD.apk
+          godot --headless --path . --verbose \
+            --export-debug "Android Debug" \
+            build/android/Train-Simulator-BD.apk
+          test -s build/android/Train-Simulator-BD.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
