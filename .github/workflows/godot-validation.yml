@@ -59,7 +59,13 @@ jobs:
                       quit(1)
                       return
                   seen[number] = true
-              print("Validated ", services.size(), " railway timetable service records")
+              var playable_train_numbers := ["775", "705", "759", "769", "701", "709", "814"]
+              for required_number in playable_train_numbers:
+                  if not seen.has(required_number):
+                      push_error("Playable route train number missing from timetable: " + required_number)
+                      quit(1)
+                      return
+              print("Validated ", services.size(), " railway timetable service records and all playable route train numbers")
               quit(0)
           GDSCRIPT
           godot --headless --path . --script /tmp/validate_timetable.gd
