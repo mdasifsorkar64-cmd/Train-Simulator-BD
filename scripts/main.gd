@@ -106,7 +106,7 @@ func _process(delta: float) -> void:
         if distance_m >= 700.0 and junction_branch == 1:
             curve_offset += 1.8
         cam.position.x = curve_offset
-        cam.rotation_degrees.y = sin(distance_m / 180.0) * 3.0
+        cam.rotation_degrees.y = (180.0 if rear_view else 0.0) + sin(distance_m / 180.0) * 3.0
     if distance_m >= 240.0:
         for gate in crossing_gates:
             if is_instance_valid(gate):
@@ -152,7 +152,7 @@ func _update_gauges() -> void:
     if is_instance_valid(route_progress_gauge):
         route_progress_gauge.value = minf(distance_m, DESTINATION_DISTANCE)
     if is_instance_valid(gauge_state_label):
-        gauge_state_label.text = "সিগন্যাল: " + ("লাল" if signal_red and not signal_passed else "সবুজ")
+        gauge_state_label.text = "সিগন্যাল: %s • গিয়ার: %d" % ["লাল" if signal_red and not signal_passed else "সবুজ", gear_notch]
 
 func _end_run(message: String) -> void:
     speed = 0.0
@@ -379,6 +379,9 @@ func _build_hud() -> void:
     gauge_speed_label.text = "গতি: ০ km/h"
     gauge_speed_label.add_theme_font_size_override("font_size", 17)
     instruments.add_child(gauge_speed_label)
+    gauge_state_label = Label.new()
+    gauge_state_label.text = "সিগন্যাল: সবুজ • গিয়ার: ১"
+    instruments.add_child(gauge_state_label)
     speed_gauge = ProgressBar.new()
     speed_gauge.max_value = 80.0
     speed_gauge.show_percentage = false
@@ -968,7 +971,7 @@ func _act(action: String) -> void:
             refresh_stage = false
         "camera":
             rear_view = not rear_view
-            cam.rotation_degrees.y = 180.0 if rear_view else 0.0
+            cam.rotation_degrees.y = (180.0 if rear_view else 0.0) + sin(distance_m / 180.0) * 3.0
             info.text = "পেছনের দৃশ্য" if rear_view else "সামনের দৃশ্য"
             refresh_stage = false
         "horn":
