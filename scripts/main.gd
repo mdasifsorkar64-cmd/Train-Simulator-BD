@@ -59,7 +59,7 @@ func _process(delta: float) -> void:
     if distance_m >= 300.0:
         for gate in crossing_gates:
             if is_instance_valid(gate):
-                gate.rotation_degrees.z = -72.0 if gate.position.x < 0.0 else 72.0
+                gate.rotation_degrees.z = -72.0 if x < 0.0 else 72.0 if distance_m < 380.0 else (-72.0 if gate.position.x < 0.0 else 72.0)
     if distance_m >= SIGNAL_DISTANCE and not signal_passed:
         signal_red = true
     if distance_m > SIGNAL_FAIL_DISTANCE and signal_red and speed > 1.0:
@@ -661,17 +661,32 @@ func _act(action: String) -> void:
         "cab":
             if green_signal: stage = "cab"
         "throttle":
-            if stage == "drive":
-                if signal_red and not signal_passed and distance_m >= SIGNAL_DISTANCE:
-                    info.text = "লাল সিগন্যাল! আগে থামুন।"
-                else:
-                    speed = minf(speed + 5.0, SPEED_LIMIT)
+            if stage == "drive" and not (signal_red and not signal_passed):
+                throttle_notch = mini(throttle_notch + 1, 5)
+                brake_level = 0.0
+            elif signal_red:
+                info.text = "লাল সিগন্যাল! আগে থামুন।"
             refresh_stage = false
         "brake":
-            speed = maxf(speed - 12.0, 0.0)
+            brake_level = minf(brake_level + 0.2, 1.0)
+            throttle_notch = 0
             refresh_stage = false
         "horn":
+            horn_time = 0.8
             info.text = "হর্ন বাজানো হলো!"
+            refresh_stage = false
+        "gear_up":
+            gear_notch = mini(gear_notch + 1, 5)
+            refresh_stage = false
+        "gear_down":
+            gear_notch = maxi(gear_notch - 1, 1)
+            throttle_notch = mini(throttle_notch, gear_notch)
+            refresh_stage = false
+        "switch":
+            junction_branch = 1 - junction_branch
+            info.text = "জংশন: " + ("সঠিক গন্তব্য লাইন" if junction_branch == 1 else "বিকল্প লাইন")
+            if is_instance_valid(junction_node):
+                junction_node.rotation_degrees.y = 0.0 if junction_branch == 1 else 8.0
             refresh_stage = false
         "signal_request":
             if stage == "drive" and signal_red and speed <= 1.0:
@@ -698,7 +713,7 @@ func _act(action: String) -> void:
             fog_mode = weather_mode != 0
             _apply_environment_mode()
             info.text = ["পরিষ্কার আবহাওয়া", "কুয়াশা", "বৃষ্টি"][weather_mode]
-            refresh_stage = false
+            refresh_stage = true
         "home": stage = "logo"
         "back":
             if stage == "train": stage = "route"
