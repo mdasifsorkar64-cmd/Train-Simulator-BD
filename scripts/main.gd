@@ -229,11 +229,14 @@ func _show_stage() -> void:
             _track()
             _station()
             _locomotive(Vector3(0, 0, -5), true)
-            for i in range(7):
-                _person(Vector3(3.0 + float(i % 2) * 0.7, 0, -7.0 + float(i) * 2.0), i)
+            if not boarded:
+                for i in range(7):
+                    _person(Vector3(3.0 + float(i % 2) * 0.7, 0, -7.0 + float(i) * 2.0), i)
+            else:
+                _label3d("যাত্রীরা ট্রেনে উঠেছেন", Vector3(3.5, 2.1, -1), 24)
             cam.position = Vector3(10, 6, 12)
             cam.look_at(Vector3(0, 1, -1))
-            info.text = "স্টেশন প্ল্যাটফর্ম — যাত্রী ওঠান"
+            info.text = "যাত্রী উঠেছেন — দরজা বন্ধ করুন" if boarded else "স্টেশন প্ল্যাটফর্ম — যাত্রী ওঠান"
             _button("যাত্রী ওঠান", "board")
             _button("দরজা বন্ধ", "doors")
             _button("←", "back")
@@ -333,6 +336,7 @@ func _passenger_coach(pos: Vector3) -> void:
     _box(n, Vector3(0, 1.3, 0), Vector3(2.65, 2.35, 4.0), Color(0.04, 0.36, 0.29), 0.2)
     _box(n, Vector3(0, 2.52, 0), Vector3(2.55, 0.12, 3.9), Color(0.78, 0.12, 0.1))
     for x in [-1.34, 1.34]:
+        _box(n, Vector3(x, 1.35, 0), Vector3(0.07, 1.35, 0.58), Color(0.16, 0.2, 0.22) if doors_closed else Color(0.78, 0.58, 0.18))
         for z in [-1.1, 0, 1.1]:
             _box(n, Vector3(x, 1.72, z), Vector3(0.06, 0.64, 0.62), Color(0.48, 0.78, 0.86))
         _wheel(n, Vector3(x, 0.5, -1.15))
