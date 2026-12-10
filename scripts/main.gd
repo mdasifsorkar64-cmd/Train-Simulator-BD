@@ -722,35 +722,19 @@ func _act(action: String) -> void:
     match action:
         "start": stage = "route"
         "route1":
-            route_name = "সিরাজগঞ্জ বাজার → ঢাকা"
-            origin_station = "সিরাজগঞ্জ বাজার"
-            destination_station = "ঢাকা"
-            train_name = "সিরাজগঞ্জ এক্সপ্রেস ৭৭৫/৭৭৬"
-            stage = "train"
+            _choose_route("775")
         "route2":
-            route_name = "ঢাকা → পঞ্চগড়"
-            origin_station = "ঢাকা"
-            destination_station = "পঞ্চগড়"
-            train_name = "একতা এক্সপ্রেস ৭০৫/৭০৬"
-            stage = "train"
+            _choose_route("705")
         "route3":
-            route_name = "ঢাকা → রাজশাহী"
-            origin_station = "ঢাকা"
-            destination_station = "রাজশাহী"
-            train_name = "পদ্মা এক্সপ্রেস ৭৫৯/৭৬০"
-            stage = "train"
+            _choose_route("759")
         "sirajganj":
-            train_name = "সিরাজগঞ্জ এক্সপ্রেস ৭৭৫/৭৭৬"
-            stage = "coaches"
+            _choose_train("775")
         "ekota":
-            train_name = "একতা এক্সপ্রেস ৭০৫/৭০৬"
-            stage = "coaches"
+            _choose_train("705")
         "padma":
-            train_name = "পদ্মা এক্সপ্রেস ৭৫৯/৭৬০"
-            stage = "coaches"
+            _choose_train("759")
         "dhumketu":
-            train_name = "ধূমকেতু এক্সপ্রেস ৭৬৯/৭৭০"
-            stage = "coaches"
+            _choose_train("769")
 
         "freight":
             train_name = "ডেমো মালবাহী ট্রেন"
