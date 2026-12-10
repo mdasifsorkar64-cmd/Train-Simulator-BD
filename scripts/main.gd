@@ -500,9 +500,10 @@ func _show_stage() -> void:
             _build_coach_consist(-4.0)
             cam.position = Vector3(9, 6, 13)
             cam.look_at(Vector3(0, 1, 2))
-            info.text = "%s  •  কোচ: %d" % [train_name, coach_count]
-            _button("কোচ −", "remove")
-            _button("কোচ +", "add")
+            var consist_word := "ওয়াগন" if train_name.find("মালবাহী") >= 0 else "কোচ"
+            info.text = "%s  •  %s: %d" % [train_name, consist_word, coach_count]
+            _button(consist_word + " −", "remove")
+            _button(consist_word + " +", "add")
             _button("এগিয়ে যান", "platform")
             _button("←", "back")
         "platform":
@@ -511,15 +512,24 @@ func _show_stage() -> void:
             _station()
             _build_coach_consist(-5.0)
             if not boarded:
-                for i in range(7):
-                    _person(Vector3(3.0 + float(i % 2) * 0.7, 0, -7.0 + float(i) * 2.0), i)
+                if train_name.find("মালবাহী") >= 0:
+                    for i in range(5):
+                        _box(world_root, Vector3(3.0 + float(i % 2) * 0.8, 0.65, -7.0 + float(i) * 2.2), Vector3(1.1, 1.3, 1.1), Color(0.52, 0.31, 0.14))
+                else:
+                    for i in range(7):
+                        _person(Vector3(3.0 + float(i % 2) * 0.7, 0, -7.0 + float(i) * 2.0), i)
             else:
-                _label3d("যাত্রীরা ট্রেনে উঠেছেন", Vector3(3.5, 2.1, -1), 24)
+                _label3d("মালামাল লোড সম্পন্ন" if train_name.find("মালবাহী") >= 0 else "যাত্রীরা ট্রেনে উঠেছেন", Vector3(3.5, 2.1, -1), 24)
             cam.position = Vector3(10, 6, 12)
             cam.look_at(Vector3(0, 1, -1))
-            info.text = "যাত্রী উঠেছেন — দরজা বন্ধ করুন" if boarded else "স্টেশন প্ল্যাটফর্ম — যাত্রী ওঠান"
-            _button("যাত্রী ওঠান", "board")
-            _button("দরজা বন্ধ", "doors")
+            if train_name.find("মালবাহী") >= 0:
+                info.text = "মালামাল লোড হয়েছে — কার্গো লক করুন" if boarded else "কার্গো প্ল্যাটফর্ম — মালামাল লোড করুন"
+                _button("লোডিং সম্পন্ন", "board")
+                _button("কার্গো লক", "doors")
+            else:
+                info.text = "যাত্রী উঠেছেন — দরজা বন্ধ করুন" if boarded else "স্টেশন প্ল্যাটফর্ম — যাত্রী ওঠান"
+                _button("যাত্রী ওঠান", "board")
+                _button("দরজা বন্ধ", "doors")
             _button("←", "back")
         "signal":
             _landscape()
@@ -638,7 +648,10 @@ func _build_coach_consist(locomotive_z: float) -> void:
     _locomotive(Vector3(0, 0, locomotive_z), true)
     for i in range(coach_count):
         var coach_z := float(i) * 4.5 + 1.0
-        _passenger_coach(Vector3(0, 0, coach_z))
+        if train_name.find("মালবাহী") >= 0:
+            _freight_wagon(Vector3(0, 0, coach_z))
+        else:
+            _passenger_coach(Vector3(0, 0, coach_z))
         var gap_z: float
         if i == 0:
             gap_z = (locomotive_z + 2.7 + coach_z - 2.0) * 0.5
@@ -947,7 +960,7 @@ func _act(action: String) -> void:
         "board":
             boarded = true
             chime_time = 0.9
-            info.text = "সব যাত্রী উঠেছেন — দরজা বন্ধ করুন"
+            info.text = "মালামাল লোড সম্পন্ন — কার্গো লক করুন" if train_name.find("মালবাহী") >= 0 else "সব যাত্রী উঠেছেন — দরজা বন্ধ করুন"
         "doors":
             if boarded:
                 doors_closed = true
