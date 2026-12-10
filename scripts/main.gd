@@ -883,7 +883,7 @@ func _sphere(parent: Node3D, pos: Vector3, radius: float, color: Color, glow: bo
     mesh.position = pos
     parent.add_child(mesh)
 
-func _cylinder(parent: Node3D, pos: Vector3, radius: float, height: float, color: Color) -> void:
+func _cylinder(parent: Node3D, pos: Vector3, radius: float, height: float, color: Color, glow: bool = false) -> void:
     var mesh := MeshInstance3D.new()
     var shape := CylinderMesh.new()
     shape.top_radius = radius
@@ -892,6 +892,10 @@ func _cylinder(parent: Node3D, pos: Vector3, radius: float, height: float, color
     mesh.mesh = shape
     var mat := StandardMaterial3D.new()
     mat.albedo_color = color
+    if glow:
+        mat.emission_enabled = true
+        mat.emission = color
+        mat.emission_energy_multiplier = 1.4
     mesh.material_override = mat
     mesh.position = pos
     parent.add_child(mesh)
