@@ -1,10 +1,10 @@
 {
   "dataset_name": "Bangladesh Railway selected Eastern and Western Zone intercity services",
-  "source_document": "Western Zone timetable No. 54",
+  "source_document": "Bangladesh Railway intercity timetable No. 54 — Eastern and Western Zones",
   "effective_date": "2025-03-10",
   "source_page": "https://railway.gov.bd/pages/static-pages/691997b8933eb65569dde71d",
   "source_pdf": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-railway/2024/12/59b5aa56840546f1a05b0741b8cca044.pdf",
-  "data_policy": "Only train numbers, service names, weekly off-days, endpoints and departure/arrival times transcribed from the official timetable. Intermediate stops, track geometry, platform numbers and exact distances are not asserted here.",
+  "data_policy": "Selected train numbers, service names, weekly off-days, origin/destination stations and endpoint times transcribed from the official Eastern and Western Zone timetables. Intermediate stops, platform numbers, track layouts, surveyed geometry and exact route distances are not asserted here.",
   "services": [
     {
       "train_no": "775",
