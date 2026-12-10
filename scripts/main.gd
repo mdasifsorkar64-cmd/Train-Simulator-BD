@@ -4,7 +4,7 @@ var cam: Camera3D
 var world_root: Node3D
 var hud: CanvasLayer
 var info: Label
-var controls: HBoxContainer
+var controls: GridContainer
 var stage := "logo"
 var route_name := "ডেমো রুট ১"
 var train_name := "ডেমো ডিজেল লোকোমোটিভ"
@@ -229,33 +229,36 @@ func _build_hud() -> void:
     hud.add_child(root)
     var top := PanelContainer.new()
     top.position = Vector2(14, 12)
-    top.custom_minimum_size = Vector2(360, 78)
+    top.custom_minimum_size = Vector2(560, 104)
     root.add_child(top)
     var v := VBoxContainer.new()
     top.add_child(v)
     var heading := Label.new()
     heading.text = "TRAIN SIMULATOR BD  •  3D"
-    heading.add_theme_font_size_override("font_size", 22)
+    heading.add_theme_font_size_override("font_size", 19)
     v.add_child(heading)
     info = Label.new()
     info.text = "বাংলাদেশ রেলওয়ে সিমুলেটর"
-    info.add_theme_font_size_override("font_size", 17)
+    info.add_theme_font_size_override("font_size", 16)
+    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     v.add_child(info)
-    controls = HBoxContainer.new()
+    controls = GridContainer.new()
+    controls.columns = 4
     controls.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
     controls.offset_left = 12
     controls.offset_right = -12
-    controls.offset_top = -94
+    controls.offset_top = -132
     controls.offset_bottom = -12
-    controls.add_theme_constant_override("separation", 8)
+    controls.add_theme_constant_override("h_separation", 8)
+    controls.add_theme_constant_override("v_separation", 6)
     root.add_child(controls)
 
 func _button(caption: String, action: String) -> void:
     var b := Button.new()
     b.text = caption
-    b.custom_minimum_size = Vector2(0, 62)
+    b.custom_minimum_size = Vector2(0, 54)
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    b.add_theme_font_size_override("font_size", 18)
+    b.add_theme_font_size_override("font_size", 16)
     b.pressed.connect(_act.bind(action))
     controls.add_child(b)
 
