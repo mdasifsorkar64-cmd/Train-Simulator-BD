@@ -38,6 +38,8 @@ var engine_audio: AudioStreamPlayer
 var engine_phase := 0.0
 var horn_time := 0.0
 var chime_time := 0.0
+var storm_flash_timer := 0.0
+var storm_flash_light: OmniLight3D
 const SIGNAL_DISTANCE := 450.0
 const SIGNAL_FAIL_DISTANCE := 600.0
 const DESTINATION_DISTANCE := 1000.0
@@ -47,6 +49,13 @@ func _process(delta: float) -> void:
     _process_audio(delta)
     if stage != "drive":
         return
+    if weather_mode == 3 and is_instance_valid(storm_flash_light):
+        storm_flash_timer -= delta
+        if storm_flash_timer <= 0.0:
+            storm_flash_timer = 3.0 + randf() * 5.0
+            storm_flash_light.light_energy = 5.0
+        elif storm_flash_timer < 0.12:
+            storm_flash_light.light_energy = 0.0
     var gear_cap := float(gear_notch) * 16.0
     var acceleration := float(throttle_notch) * 0.42 - 0.05 - brake_level * 1.4
     speed = clampf(speed + acceleration * delta * 3.6, 0.0, minf(_current_speed_limit(), gear_cap))
@@ -189,6 +198,8 @@ func _current_speed_limit() -> float:
         return 62.0
     if weather_mode == 2:
         return 48.0
+    if weather_mode == 3:
+        return 38.0
     return 80.0
 
 
@@ -197,7 +208,7 @@ func _weather_visuals() -> void:
         return
     fog_mode = true
     _apply_environment_mode()
-    if weather_mode == 2:
+    if weather_mode >= 2:
         var rain := GPUParticles3D.new()
         rain.amount = 450
         rain.lifetime = 1.3
@@ -216,6 +227,13 @@ func _weather_visuals() -> void:
         rain.draw_pass_1 = streak
         world_root.add_child(rain)
         rain.emitting = true
+    if weather_mode == 3:
+        storm_flash_light = OmniLight3D.new()
+        storm_flash_light.position = Vector3(0, 10, -18)
+        storm_flash_light.light_color = Color(0.75, 0.84, 1.0)
+        storm_flash_light.light_energy = 0.0
+        storm_flash_light.omni_range = 65.0
+        world_root.add_child(storm_flash_light)
 
 func _junction() -> void:
     junction_node = Node3D.new()
@@ -725,10 +743,10 @@ func _act(action: String) -> void:
             _apply_environment_mode()
             refresh_stage = false
         "weather":
-            weather_mode = (weather_mode + 1) % 3
+            weather_mode = (weather_mode + 1) % 4
             fog_mode = weather_mode != 0
             _apply_environment_mode()
-            info.text = ["পরিষ্কার আবহাওয়া", "কুয়াশা", "বৃষ্টি"][weather_mode]
+            info.text = ["পরিষ্কার আবহাওয়া", "কুয়াশা", "বৃষ্টি", "ঝড়"][weather_mode]
             refresh_stage = true
         "home": stage = "logo"
         "back":
