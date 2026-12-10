@@ -95,3 +95,15 @@ jobs:
         run: godot --headless --editor --path . --quit
       - name: Launch project headlessly
         run: godot --headless --path . --quit-after 5
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/TrainSimulatorBD.apk
+          test -s build/TrainSimulatorBD.apk
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Train-Simulator-BD-Android-APK
+          path: build/TrainSimulatorBD.apk
+          if-no-files-found: error
+          retention-days: 14

@@ -1,6 +1,6 @@
 # Development status — gameplay-completion
 
-This branch is a development build. No Android APK has been exported from this branch.
+This branch is a development build. GitHub Actions is configured to export a debug-signed ARM64 Android APK artifact after the timetable and Godot headless checks pass.
 
 ## Implemented in the current prototype
 
@@ -9,7 +9,7 @@ This branch is a development build. No Android APK has been exported from this b
 - Curved track sections, camera curve-following, moving scenery, animated wheels, visible coach couplers, and a selectable junction branch with a wrong-route fail state.
 - A visible in-world red/green signal: it turns red at 400 m, the signal post is placed at the 450 m travel marker, and the train must stop before proceeding; passing the 500 m fail boundary while still moving causes failure.
 - A moving level-crossing barrier closes during the 240–360 m crossing window; the junction switch is available from 620–720 m and the selected route must be the destination branch.
-- Passenger coach consist and boarding/door-close flow; demo freight consist with cargo wagons and cargo loading/lock flow.
+- Passenger coach consist with visible couplers and boarding/door-close flow; demo freight consist with cargo wagons and cargo loading/lock flow.
 - Destination stop requirement and completion/retry flow.
 - Clear, fog, rain and storm modes; storm lightning flash and weather-dependent speed limits.
 - Offline generated engine, rolling-tone, horn and station chime audio.
@@ -32,4 +32,4 @@ This is not the complete railway timetable. The current playable selection expos
 
 ## Validation state
 
-The Godot 4.4.1 headless validation workflow checks timetable JSON, imports/parses the project, and launches it headlessly. Commit `07d8be8e1f1fb3ee2b91e4abd55a0d8e14b42d37` completed all three checks successfully. The latest trackside-distance, pause/resume restoration, responsive HUD, throttle reduction, coach couplers and freight loading changes are being revalidated. Android device rendering, touch, audio and performance tests have not been completed. This workflow does not export an APK.
+The Godot 4.4.1 headless validation workflow checks timetable JSON, imports/parses the project, and launches it headlessly. Commit `07d8be8e1f1fb3ee2b91e4abd55a0d8e14b42d37` completed all three checks successfully. The latest trackside-distance, pause/resume restoration, responsive HUD, throttle reduction, coach couplers and freight loading changes are being revalidated. Android device rendering, touch, audio and performance tests have not been completed. The workflow also exports a debug-signed ARM64 Android APK artifact for testing; it is not a Play Store release. Android device rendering, touch, audio and performance tests remain outstanding.
