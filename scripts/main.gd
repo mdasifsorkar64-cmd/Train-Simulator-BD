@@ -28,16 +28,28 @@ var sky_material: ProceduralSkyMaterial
 var night_mode := false
 var fog_mode := false
 var crossing_gates: Array[MeshInstance3D] = []
+var throttle_notch := 0
+var gear_notch := 1
+var brake_level := 0.0
+var junction_branch := 0
+var weather_mode := 0
+var junction_node: Node3D
+var engine_audio: AudioStreamPlayer
+var engine_phase := 0.0
+var horn_time := 0.0
 const SIGNAL_DISTANCE := 450.0
 const SIGNAL_FAIL_DISTANCE := 600.0
 const DESTINATION_DISTANCE := 1000.0
 const SPEED_LIMIT := 60.0
 
 func _process(delta: float) -> void:
+    _process_audio(delta)
     if stage != "drive":
         return
+    var acceleration := float(throttle_notch) * 0.42 - 0.05 - brake_level * 1.4
+    speed = clampf(speed + acceleration * delta * 3.6, 0.0, _current_speed_limit())
     if speed > 0.0:
-        distance_m += speed * delta * 0.55
+        distance_m += speed * delta * 0.27778
         for item in moving_nodes:
             if is_instance_valid(item):
                 item.position.z += speed * delta * 0.06
