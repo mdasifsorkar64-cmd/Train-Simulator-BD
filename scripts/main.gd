@@ -370,10 +370,13 @@ func _show_stage() -> void:
                 _marker(x)
             cam.position = Vector3(12, 9, 14)
             cam.look_at(Vector3(0, 0, 0))
-            info.text = "বাংলাদেশ রেলওয়ের যাচাইকৃত পরিষেবা থেকে রুট নির্বাচন করুন"
+            info.text = "সরকারি সময়সূচি: ১০-০৩-২০২৫ • যাচাইকৃত পরিষেবা থেকে রুট নির্বাচন করুন"
             _button("সিরাজগঞ্জ বাজার–ঢাকা", "route1")
             _button("ঢাকা–পঞ্চগড়", "route2")
             _button("ঢাকা–রাজশাহী", "route3")
+            _button("চট্টগ্রাম–ঢাকা", "route4")
+            _button("ঢাকা–সিলেট", "route5")
+            _button("ঢাকা–কক্সবাজার", "route6")
             _button("←", "home")
         "train":
             _landscape()
@@ -388,9 +391,15 @@ func _show_stage() -> void:
                 _button("৭৭৫/৭৭৬ সিরাজগঞ্জ এক্সপ্রেস", "sirajganj")
             elif route_name == "ঢাকা → পঞ্চগড়":
                 _button("৭০৫/৭০৬ একতা এক্সপ্রেস", "ekota")
-            else:
+            elif route_name == "ঢাকা → রাজশাহী":
                 _button("৭৫৯/৭৬০ পদ্মা এক্সপ্রেস", "padma")
                 _button("৭৬৯/৭৭০ ধূমকেতু এক্সপ্রেস", "dhumketu")
+            elif route_name == "চট্টগ্রাম → ঢাকা":
+                _button("৭০১ সুবর্ণ এক্সপ্রেস", "subarna")
+            elif route_name == "ঢাকা → সিলেট":
+                _button("৭০৯ পারাবত এক্সপ্রেস", "parabat")
+            elif route_name == "ঢাকা → কক্সবাজার":
+                _button("৮১৪ কক্সবাজার এক্সপ্রেস", "coxbazar")
             _button("ডেমো মালবাহী", "freight")
             _button("←", "back")
         "coaches":
@@ -733,6 +742,12 @@ func _act(action: String) -> void:
             _choose_route("705")
         "route3":
             _choose_route("759")
+        "route4":
+            _choose_route("701")
+        "route5":
+            _choose_route("709")
+        "route6":
+            _choose_route("814")
         "sirajganj":
             _choose_train("775")
         "ekota":
@@ -741,6 +756,12 @@ func _act(action: String) -> void:
             _choose_train("759")
         "dhumketu":
             _choose_train("769")
+        "subarna":
+            _choose_train("701")
+        "parabat":
+            _choose_train("709")
+        "coxbazar":
+            _choose_train("814")
 
         "freight":
             train_name = "ডেমো মালবাহী ট্রেন"
