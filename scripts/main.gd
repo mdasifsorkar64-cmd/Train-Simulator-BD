@@ -17,6 +17,49 @@ var green_signal := false
 var paused_from_drive := false
 var train_visual: Node3D
 var cab_view := false
+var moving_nodes: Array[Node3D] = []
+var signal_red := false
+var signal_passed := false
+var game_message := ""
+var last_hud_update := 0.0
+const SIGNAL_DISTANCE := 450.0
+const DESTINATION_DISTANCE := 1000.0
+
+func _process(delta: float) -> void:
+    if stage != "drive":
+        return
+    if speed > 0.0:
+        distance_m += speed * delta * 0.55
+        for item in moving_nodes:
+            if is_instance_valid(item):
+                item.position.z += speed * delta * 0.65
+                if item.position.z > 16.0:
+                    item.position.z -= 78.0
+    if distance_m >= SIGNAL_DISTANCE and not signal_passed:
+        signal_red = true
+    if distance_m > SIGNAL_DISTANCE + 70.0 and signal_red and speed > 1.0:
+        _end_run("লাল সিগন্যাল অমান্য করেছেন! যাত্রা ব্যর্থ।")
+        return
+    if distance_m >= DESTINATION_DISTANCE:
+        if speed <= 6.0:
+            speed = 0.0
+            stage = "complete"
+            _show_stage()
+        else:
+            _end_run("গন্তব্য স্টেশনে অতিরিক্ত গতিতে পৌঁছেছেন। নিরাপদে থামতে হবে।")
+        return
+    last_hud_update += delta
+    if last_hud_update >= 0.25:
+        last_hud_update = 0.0
+        if is_instance_valid(info):
+            var sig := "লাল" if signal_red and not signal_passed else "সবুজ"
+            info.text = "গতি %d km/h  •  দূরত্ব %d / 1000 m  •  সিগন্যাল %s" % [int(speed), int(distance_m), sig]
+
+func _end_run(message: String) -> void:
+    speed = 0.0
+    game_message = message
+    stage = "gameover"
+    _show_stage()
 
 func _ready() -> void:
     _build_environment()
@@ -91,6 +134,7 @@ func _button(caption: String, action: String) -> void:
     controls.add_child(b)
 
 func _show_stage() -> void:
+    moving_nodes.clear()
     for n in world_root.get_children():
         n.queue_free()
     for b in controls.get_children():
@@ -185,8 +229,16 @@ func _show_stage() -> void:
                 _button("গতি +", "throttle")
                 _button("ব্রেক", "brake")
                 _button("হর্ন", "horn")
-                _button("লাইন বদল", "switch")
+                _button("সিগন্যাল", "signal_request")
                 _button("Ⅱ বিরতি", "pause")
+        "gameover":
+            _landscape()
+            _track()
+            cam.position = Vector3(8, 6, 11)
+            cam.look_at(Vector3(0, 1, 0))
+            info.text = game_message
+            _button("আবার চেষ্টা", "retry")
+            _button("মূল মেনু", "home")
         "complete":
             _landscape()
             _track()
@@ -214,7 +266,9 @@ func _track() -> void:
     for x in [-0.72, 0.72]:
         _box(world_root, Vector3(x, 0.09, -8), Vector3(0.14, 0.18, 78), Color(0.62, 0.66, 0.68), 0.75)
     for z in range(-46, 31, 2):
-        _box(world_root, Vector3(0, 0, float(z)), Vector3(2.25, 0.15, 0.28), Color(0.43, 0.27, 0.15))
+        var sleeper := _box(world_root, Vector3(0, 0, float(z)), Vector3(2.25, 0.15, 0.28), Color(0.43, 0.27, 0.15))
+        if stage == "drive":
+            moving_nodes.append(sleeper)
 
 func _locomotive(pos: Vector3, detailed: bool) -> void:
     var n := Node3D.new()
@@ -300,12 +354,17 @@ func _driving_scene() -> void:
     _box(world_root, Vector3(0, 1.45, 3.8), Vector3(6.8, 0.3, 0.8), Color(0.04, 0.07, 0.09))
     for x in [-2.3, -0.8, 0.8, 2.3]:
         _cylinder(world_root, Vector3(x, 1.85, 3.65), 0.22, 0.12, Color(0.1, 0.75, 0.65), true)
-    _label3d("SPEED  %03d km/h     SIGNAL  GREEN" % int(speed), Vector3(0, 2.35, 3.35), 28)
+    var signal_text := "RED" if signal_red and not signal_passed else "GREEN"\n    _label3d("SPEED  %03d km/h     SIGNAL  %s" % [int(speed), signal_text], Vector3(0, 2.35, 3.35), 28)
 
 func _tree(pos: Vector3) -> void:
-    _cylinder(world_root, pos + Vector3(0, 1.4, 0), 0.25, 2.8, Color(0.3, 0.18, 0.1))
-    _sphere(world_root, pos + Vector3(0, 3.1, 0), 1.25, Color(0.07, 0.32, 0.13))
-    _sphere(world_root, pos + Vector3(0.65, 2.9, 0.2), 0.8, Color(0.1, 0.4, 0.16))
+    var tree_root := Node3D.new()
+    tree_root.position = pos
+    world_root.add_child(tree_root)
+    _cylinder(tree_root, Vector3(0, 1.4, 0), 0.25, 2.8, Color(0.3, 0.18, 0.1))
+    _sphere(tree_root, Vector3(0, 3.1, 0), 1.25, Color(0.07, 0.32, 0.13))
+    _sphere(tree_root, Vector3(0.65, 2.9, 0.2), 0.8, Color(0.1, 0.4, 0.16))
+    if stage == "drive":
+        moving_nodes.append(tree_root)
 
 func _house(pos: Vector3) -> void:
     _box(world_root, pos + Vector3(0, 1, 0), Vector3(4, 2, 3), Color(0.68, 0.53, 0.34))
@@ -403,11 +462,21 @@ func _act(action: String) -> void:
             if green_signal: stage = "cab"
         "throttle":
             if stage == "drive":
-                speed = minf(speed + 8.0, 100.0)
-                distance_m += speed * 0.45
-        "brake": speed = maxf(speed - 18.0, 0.0)
+                if signal_red and not signal_passed and distance_m >= SIGNAL_DISTANCE:
+                    info.text = "লাল সিগন্যাল! আগে থামুন।"
+                else:
+                    speed = minf(speed + 5.0, 80.0)
+        "brake": speed = maxf(speed - 12.0, 0.0)
         "horn": info.text = "হর্ন বাজানো হলো!"
-        "switch": info.text = "ডেমো পয়েন্ট: বিকল্প লাইন নির্বাচন"
+        "signal_request":
+            if stage == "drive" and signal_red and speed <= 1.0:
+                signal_red = false
+                signal_passed = true
+                info.text = "সিগন্যাল সবুজ — নিরাপদে এগিয়ে যান"
+            elif not signal_red:
+                info.text = "সামনের সিগন্যাল এখনো সবুজ"
+            else:
+                info.text = "সিগন্যালের আগে ট্রেন সম্পূর্ণ থামান"
         "pause": stage = "paused"
         "resume": stage = "drive"
         "home": stage = "logo"
@@ -416,6 +485,12 @@ func _act(action: String) -> void:
             elif stage == "coaches": stage = "train"
             elif stage == "platform": stage = "coaches"
             elif stage == "signal": stage = "platform"
+        "retry":
+            stage = "cab"
+            speed = 0.0
+            distance_m = 0.0
+            signal_red = false
+            signal_passed = false
         "next", "restart":
             stage = "route"
             speed = 0
@@ -423,9 +498,14 @@ func _act(action: String) -> void:
             boarded = false
             doors_closed = false
             green_signal = false
+            signal_red = false
+            signal_passed = false
             coach_count = 5
         "drive":
-            stage = "drive"
-            speed = 0
-            distance_m = 0
+            if green_signal and doors_closed:
+                stage = "drive"
+                speed = 0.0
+                distance_m = 0.0
+                signal_red = false
+                signal_passed = false
     _show_stage()
