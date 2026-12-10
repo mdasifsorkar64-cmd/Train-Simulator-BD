@@ -176,7 +176,9 @@ func _show_stage() -> void:
             cam.rotation_degrees = Vector3(-4, 0, 0)
             cab_view = true
             info.text = "গতি %d km/h  •  দূরত্ব %d m  •  %s" % [int(speed), int(distance_m), route_name]
-            if stage == "paused":
+            if stage == "cab":
+                _button("যাত্রা শুরু", "drive")
+            elif stage == "paused":
                 _button("▶ চালু রাখুন", "resume")
                 _button("মূল মেনু", "home")
             else:
