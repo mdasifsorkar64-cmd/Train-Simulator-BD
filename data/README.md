@@ -2,9 +2,11 @@
 
 ## Included seed data
 
-`bangladesh_railway_services.json` contains a small, explicitly scoped set of Western Zone intercity service records transcribed from Bangladesh Railway's official Western Zone timetable No. 54, effective 10 March 2025.
+`bangladesh_railway_services.json` contains a selected Eastern and Western Zone intercity service records transcribed from Bangladesh Railway's official Eastern and Western Zone timetable No. 54, effective 10 March 2025.
 
-Official page: https://railway.gov.bd/pages/static-pages/691997b8933eb65569dde71d
+Western Zone official page: https://railway.gov.bd/pages/static-pages/691997b8933eb65569dde71d
+
+Eastern Zone official page: https://railway.gov.bd/pages/static-pages/691997bf933eb65569ddec51
 
 The timetable confirms the listed train numbers, service names, weekly off-days, origin/destination stations and endpoint times. It does **not** provide a complete intermediate-stop sequence in the seed records. The game therefore must not invent intermediate stations, platform numbers, track layouts, curve radii or distances.
 
@@ -23,4 +25,4 @@ https://railway.portal.gov.bd/sites/default/files/files/e20c67d6_51d7_47b1_905e_
 - Mark any gameplay-only distances and geometry as simulated, not surveyed.
 - Keep the source title, effective date and retrieval date with each imported dataset.
 
-The current game is a prototype using endpoint-verified service names; it is not a complete or operationally accurate digital twin of Bangladesh Railway.
+The local seed file currently contains selected service directions from both zones, not every passenger, mail, commuter or freight train. The current game is a prototype using endpoint-verified service names; it is not a complete or operationally accurate digital twin of Bangladesh Railway.
