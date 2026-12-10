@@ -1,289 +1,429 @@
 extends Node3D
 
-var camera: Camera3D
-var world: WorldEnvironment
+var cam: Camera3D
+var world_root: Node3D
+var hud: CanvasLayer
+var info: Label
+var controls: HBoxContainer
 var stage := "logo"
-var selected_route := ""
-var selected_train := ""
+var route_name := "ডেমো রুট ১"
+var train_name := "ডেমো ডিজেল লোকোমোটিভ"
 var coach_count := 5
-var passengers_boarded := false
-var doors_closed := false
-var signal_green := false
 var speed := 0.0
-var message := ""
-var message_timer := 0.0
-var train_body: Node3D
+var distance_m := 0.0
+var boarded := false
+var doors_closed := false
+var green_signal := false
+var paused_from_drive := false
+var train_visual: Node3D
+var cab_view := false
 
-func _ready():
-    create_environment()
-    show_stage()
+func _ready() -> void:
+    _build_environment()
+    _build_hud()
+    _show_stage()
 
-func create_environment():
+func _build_environment() -> void:
     var env := Environment.new()
     env.background_mode = Environment.BG_SKY
-    env.sky = Sky.new()
+    var sky := Sky.new()
+    var sky_mat := ProceduralSkyMaterial.new()
+    sky_mat.sky_top_color = Color(0.10, 0.28, 0.48)
+    sky_mat.sky_horizon_color = Color(0.72, 0.82, 0.88)
+    sky_mat.ground_bottom_color = Color(0.07, 0.14, 0.09)
+    sky_mat.ground_horizon_color = Color(0.35, 0.48, 0.34)
+    sky.sky_material = sky_mat
+    env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.7, 0.8, 1.0)
-    env.ambient_light_energy = 0.7
-    world = WorldEnvironment.new()
-    world.environment = env
-    add_child(world)
-
+    env.ambient_light_color = Color(0.68, 0.78, 0.9)
+    env.ambient_light_energy = 0.85
+    var we := WorldEnvironment.new()
+    we.environment = env
+    add_child(we)
     var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-48, -25, 0)
-    sun.light_energy = 1.2
+    sun.rotation_degrees = Vector3(-48, -28, 0)
+    sun.light_energy = 1.25
+    sun.shadow_enabled = true
     add_child(sun)
+    cam = Camera3D.new()
+    cam.current = true
+    cam.fov = 75.0
+    add_child(cam)
+    world_root = Node3D.new()
+    add_child(world_root)
 
-    camera = Camera3D.new()
-    camera.position = Vector3(0, 5, 12)
-    camera.current = true
-    add_child(camera)
-    camera.look_at(Vector3(0, 1, 0), Vector3.UP)
+func _build_hud() -> void:
+    hud = CanvasLayer.new()
+    add_child(hud)
+    var root := Control.new()
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    hud.add_child(root)
+    var top := PanelContainer.new()
+    top.position = Vector2(14, 12)
+    top.custom_minimum_size = Vector2(360, 78)
+    root.add_child(top)
+    var v := VBoxContainer.new()
+    top.add_child(v)
+    var heading := Label.new()
+    heading.text = "TRAIN SIMULATOR BD  •  3D"
+    heading.add_theme_font_size_override("font_size", 22)
+    v.add_child(heading)
+    info = Label.new()
+    info.text = "বাংলাদেশ রেলওয়ে সিমুলেটর"
+    info.add_theme_font_size_override("font_size", 17)
+    v.add_child(info)
+    controls = HBoxContainer.new()
+    controls.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+    controls.offset_left = 12
+    controls.offset_right = -12
+    controls.offset_top = -94
+    controls.offset_bottom = -12
+    controls.add_theme_constant_override("separation", 8)
+    root.add_child(controls)
 
-func clear_world():
-    for child in get_children():
-        if child != camera and child != world:
-            child.queue_free()
+func _button(caption: String, action: String) -> void:
+    var b := Button.new()
+    b.text = caption
+    b.custom_minimum_size = Vector2(0, 62)
+    b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    b.add_theme_font_size_override("font_size", 18)
+    b.pressed.connect(_act.bind(action))
+    controls.add_child(b)
 
-func show_stage():
-    clear_world()
-    camera.position = Vector3(0, 5, 12)
-    camera.look_at(Vector3(0, 1, 0), Vector3.UP)
-
-    make_ground()
-    make_rails()
-
+func _show_stage() -> void:
+    for n in world_root.get_children():
+        n.queue_free()
+    for b in controls.get_children():
+        b.queue_free()
+    cab_view = false
     match stage:
         "logo":
-            add_title("TRAIN SIMULATOR BD", Vector3(0, 4, 0), 1.1)
-            add_title("বাংলাদেশ রেলওয়ের 3D ট্রেন সিমুলেটর", Vector3(0, 2.7, 0), 0.35)
-            make_train(Vector3(0, 0, -1))
-            add_button("গেম খেলুন", Vector3(0, 0.5, 3), "start", Color(0.1, 0.65, 0.35))
-            add_title("ট্যাপ করে শুরু করুন", Vector3(0, 0.2, 5), 0.25)
-
+            _landscape()
+            _track()
+            _locomotive(Vector3(0, 0, -2), true)
+            cam.position = Vector3(10, 7, 13)
+            cam.look_at(Vector3(0, 1.3, -1))
+            info.text = "বাংলাদেশের রেলপথে স্বাগতম"
+            _button("▶ গেম খেলুন", "start")
         "route":
-            add_title("রুট নির্বাচন করুন", Vector3(0, 4, 0), 0.8)
-            add_title("একটি ডেমো রুট বেছে নিন", Vector3(0, 3, 0), 0.3)
-            add_button("ডেমো রুট ১", Vector3(-3, 0.5, 1), "route1", Color(0.1, 0.5, 0.8))
-            add_button("ডেমো রুট ২", Vector3(0, 0.5, 1), "route2", Color(0.1, 0.5, 0.8))
-            add_button("ডেমো রুট ৩", Vector3(3, 0.5, 1), "route3", Color(0.1, 0.5, 0.8))
-
+            _landscape()
+            _track()
+            _station()
+            for x in [-5.0, 0.0, 5.0]:
+                _marker(x)
+            cam.position = Vector3(12, 9, 14)
+            cam.look_at(Vector3(0, 0, 0))
+            info.text = "3D রেলপথের ডেমো রুট নির্বাচন করুন"
+            _button("রুট ১", "route1")
+            _button("রুট ২", "route2")
+            _button("রুট ৩", "route3")
+            _button("←", "home")
         "train":
-            add_title("এই রুটের ট্রেন নির্বাচন", Vector3(0, 4, 0), 0.7)
-            add_title("নির্বাচিত রুট: " + selected_route, Vector3(0, 3, 0), 0.3)
-            make_train(Vector3(-3, 0, 0))
-            make_train(Vector3(0, 0, 0))
-            make_train(Vector3(3, 0, 0))
-            add_button("ট্রেন ১", Vector3(-3, 0.5, 3), "train1", Color(0.1, 0.5, 0.8))
-            add_button("ট্রেন ২", Vector3(0, 0.5, 3), "train2", Color(0.1, 0.5, 0.8))
-            add_button("ট্রেন ৩", Vector3(3, 0.5, 3), "train3", Color(0.1, 0.5, 0.8))
-
+            _landscape()
+            _track()
+            _locomotive(Vector3(-5, 0, 0), false)
+            _passenger_coach(Vector3(0, 0, 0))
+            _freight_wagon(Vector3(5, 0, 0))
+            cam.position = Vector3(11, 7, 13)
+            cam.look_at(Vector3(0, 1, 0))
+            info.text = "রুট: %s — ট্রেন নির্বাচন করুন" % route_name
+            _button("ডিজেল লোকোমোটিভ", "diesel")
+            _button("যাত্রীবাহী", "passenger")
+            _button("মালবাহী", "freight")
+            _button("←", "back")
         "coaches":
-            add_title("ট্রেন সাজান", Vector3(0, 4, 0), 0.8)
-            add_title("কোচ সংখ্যা: " + str(coach_count), Vector3(0, 3, 0), 0.35)
-            make_train(Vector3(0, 0, -1))
-            add_button("কোচ যোগ +", Vector3(-3, 0.5, 3), "add_coach", Color(0.1, 0.6, 0.3))
-            add_button("কোচ বাদ −", Vector3(0, 0.5, 3), "remove_coach", Color(0.7, 0.3, 0.2))
-            add_button("কোচ ঠিক আছে — চালিয়ে যান", Vector3(3, 0.5, 3), "continue", Color(0.1, 0.5, 0.8))
-
-        "passengers":
-            add_title("স্টেশন: যাত্রী ওঠানো হচ্ছে", Vector3(0, 4, 0), 0.7)
-            make_station()
-            make_train(Vector3(0, 0, -2))
-            add_title("যাত্রীরা প্ল্যাটফর্মে অপেক্ষা করছেন", Vector3(0, 2.5, 3), 0.3)
-            add_button("যাত্রী ওঠান", Vector3(-2, 0.5, 4), "board", Color(0.1, 0.6, 0.3))
-            add_button("দরজা বন্ধ করুন", Vector3(2, 0.5, 4), "close_doors", Color(0.7, 0.4, 0.1))
-
+            _landscape()
+            _track()
+            _locomotive(Vector3(0, 0, -4), true)
+            for i in range(coach_count):
+                _passenger_coach(Vector3(0, 0, float(i) * 4.5 + 1.0))
+            cam.position = Vector3(9, 6, 13)
+            cam.look_at(Vector3(0, 1, 2))
+            info.text = "%s  •  কোচ: %d" % [train_name, coach_count]
+            _button("কোচ −", "remove")
+            _button("কোচ +", "add")
+            _button("এগিয়ে যান", "platform")
+            _button("←", "back")
+        "platform":
+            _landscape()
+            _track()
+            _station()
+            _locomotive(Vector3(0, 0, -5), true)
+            for i in range(7):
+                _person(Vector3(3.0 + float(i % 2) * 0.7, 0, -7.0 + float(i) * 2.0), i)
+            cam.position = Vector3(10, 6, 12)
+            cam.look_at(Vector3(0, 1, -1))
+            info.text = "স্টেশন প্ল্যাটফর্ম — যাত্রী ওঠান"
+            _button("যাত্রী ওঠান", "board")
+            _button("দরজা বন্ধ", "doors")
+            _button("←", "back")
         "signal":
-            add_title("সিগন্যাল পরীক্ষা", Vector3(0, 4, 0), 0.8)
-            add_signal()
-            if signal_green:
-                add_title("সবুজ সিগন্যাল — যাত্রা অনুমোদিত", Vector3(0, 2.5, 0), 0.35)
-                add_button("কেবিনে প্রবেশ করুন", Vector3(0, 0.5, 3), "enter_cab", Color(0.1, 0.6, 0.3))
+            _landscape()
+            _track()
+            _locomotive(Vector3(0, 0, -5), true)
+            _signal()
+            cam.position = Vector3(8, 5, 10)
+            cam.look_at(Vector3(0, 1, -2))
+            info.text = "দরজা: %s  •  সিগন্যাল: %s" % ["বন্ধ" if doors_closed else "খোলা", "সবুজ" if green_signal else "লাল"]
+            if green_signal:
+                _button("কেবিনে প্রবেশ", "cab")
             else:
-                add_title("লাল সিগন্যাল — অপেক্ষা করুন", Vector3(0, 2.5, 0), 0.35)
-                add_button("সিগন্যাল সবুজ হলে", Vector3(0, 0.5, 3), "green_signal", Color(0.1, 0.5, 0.8))
-
-        "cab":
-            add_title("চালকের কেবিন", Vector3(0, 4, 0), 0.8)
-            make_cab()
-            add_title("ট্রেন প্রস্তুত — গতি " + str(int(speed)) + " km/h", Vector3(0, 2.7, 0), 0.35)
-            add_button("যাত্রা শুরু", Vector3(0, 0.5, 3), "drive", Color(0.1, 0.6, 0.3))
-
-        "drive":
-            add_title("TRAIN SIMULATOR BD — যাত্রা চলছে", Vector3(0, 4, 0), 0.6)
-            make_train(Vector3(0, 0, -2))
-            add_title("গতি: " + str(int(speed)) + " km/h", Vector3(0, 2.7, 0), 0.45)
-            add_title("রুট: " + selected_route + "   |   ট্রেন: " + selected_train, Vector3(0, 2.1, 0), 0.25)
-            add_button("গতি বাড়ান", Vector3(-3, 0.5, 3), "throttle", Color(0.1, 0.6, 0.3))
-            add_button("ব্রেক", Vector3(0, 0.5, 3), "brake", Color(0.8, 0.3, 0.2))
-            add_button("হর্ন", Vector3(3, 0.5, 3), "horn", Color(0.1, 0.5, 0.8))
-            add_button("ডেমো গন্তব্যে পৌঁছান", Vector3(0, 0.5, 5), "finish", Color(0.6, 0.5, 0.1))
-
+                _button("সিগন্যাল পরীক্ষা", "signal_green")
+            _button("←", "back")
+        "cab", "drive", "paused":
+            _driving_scene()
+            cam.position = Vector3(0, 3.1, 4.5)
+            cam.rotation_degrees = Vector3(-4, 0, 0)
+            cab_view = true
+            info.text = "গতি %d km/h  •  দূরত্ব %d m  •  %s" % [int(speed), int(distance_m), route_name]
+            if stage == "paused":
+                _button("▶ চালু রাখুন", "resume")
+                _button("মূল মেনু", "home")
+            else:
+                _button("গতি +", "throttle")
+                _button("ব্রেক", "brake")
+                _button("হর্ন", "horn")
+                _button("লাইন বদল", "switch")
+                _button("Ⅱ বিরতি", "pause")
         "complete":
-            add_title("অভিনন্দন!", Vector3(0, 4, 0), 1.0)
-            add_title("ডেমো যাত্রা সম্পন্ন হয়েছে", Vector3(0, 2.7, 0), 0.45)
-            add_title("আপনার গতি: " + str(int(speed)) + " km/h", Vector3(0, 2, 0), 0.3)
-            add_button("আবার খেলুন", Vector3(0, 0.5, 3), "restart", Color(0.1, 0.6, 0.3))
+            _landscape()
+            _track()
+            _station()
+            _locomotive(Vector3(0, 0, -3), true)
+            cam.position = Vector3(9, 6, 12)
+            cam.look_at(Vector3(0, 1, 0))
+            info.text = "অভিনন্দন! ডেমো যাত্রা সম্পন্ন"
+            _button("পরের লেভেল", "next")
+            _button("আবার খেলুন", "restart")
 
-    if message != "":
-        add_title(message, Vector3(0, 5.5, 0), 0.3)
+func _landscape() -> void:
+    _box(world_root, Vector3(0, -0.55, -8), Vector3(100, 1, 100), Color(0.16, 0.36, 0.19))
+    for i in range(22):
+        var x := float((i % 6) * 8 - 20)
+        var z := float(-30 + int(i / 6) * 15)
+        _tree(Vector3(x, 0, z))
+    _house(Vector3(-13, 0, -9))
+    _house(Vector3(15, 0, -19))
+    _house(Vector3(-18, 0, 15))
+    _house(Vector3(19, 0, 10))
 
-func make_ground():
-    var mesh := MeshInstance3D.new()
-    var plane := PlaneMesh.new()
-    plane.size = Vector2(40, 40)
-    mesh.mesh = plane
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.12, 0.28, 0.17)
-    mesh.material_override = mat
-    mesh.position.y = -0.15
-    add_child(mesh)
+func _track() -> void:
+    _box(world_root, Vector3(0, -0.06, -8), Vector3(3.2, 0.15, 78), Color(0.27, 0.25, 0.22))
+    for x in [-0.72, 0.72]:
+        _box(world_root, Vector3(x, 0.09, -8), Vector3(0.14, 0.18, 78), Color(0.62, 0.66, 0.68), 0.75)
+    for z in range(-46, 31, 2):
+        _box(world_root, Vector3(0, 0, float(z)), Vector3(2.25, 0.15, 0.28), Color(0.43, 0.27, 0.15))
 
-func make_rails():
+func _locomotive(pos: Vector3, detailed: bool) -> void:
+    var n := Node3D.new()
+    n.position = pos
+    world_root.add_child(n)
+    _box(n, Vector3(0, 1.35, 0), Vector3(2.9, 2.25, 5.4), Color(0.035, 0.42, 0.25), 0.35)
+    _box(n, Vector3(0, 2.52, 0.35), Vector3(2.65, 0.25, 2.4), Color(0.08, 0.12, 0.15))
+    _box(n, Vector3(0, 0.62, -2.78), Vector3(2.7, 0.65, 0.18), Color(0.78, 0.1, 0.08))
+    _box(n, Vector3(0, 1.02, -2.9), Vector3(2.5, 0.12, 0.12), Color(1, 0.78, 0.2))
+    for x in [-0.95, 0.95]:
+        _box(n, Vector3(x, 1.9, -0.8), Vector3(0.07, 0.82, 1.15), Color(0.12, 0.23, 0.28))
+        _box(n, Vector3(x, 1.9, 0.7), Vector3(0.07, 0.82, 1.15), Color(0.12, 0.23, 0.28))
+        for z in [-1.9, 1.9]:
+            _wheel(n, Vector3(x, 0.53, z))
     for x in [-0.7, 0.7]:
-        add_box(Vector3(x, 0, -2), Vector3(0.12, 0.12, 25), Color(0.22, 0.22, 0.24), "")
-    for z in range(-12, 13, 2):
-        add_box(Vector3(0, -0.04, z), Vector3(2.1, 0.12, 0.25), Color(0.35, 0.22, 0.12), "")
+        _sphere(n, Vector3(x, 1.12, -2.98), 0.17, Color(1, 0.85, 0.35), true)
+    if detailed:
+        _box(n, Vector3(0, 2.7, -0.2), Vector3(0.2, 0.12, 0.9), Color(0.72, 0.76, 0.78))
 
-func make_train(pos: Vector3):
-    var body := add_box(pos + Vector3(0, 0.8, 0), Vector3(2.4, 1.5, 4.5), Color(0.75, 0.12, 0.08), "")
-    add_box(pos + Vector3(0, 1.65, 0.2), Vector3(2.2, 0.3, 1.2), Color(0.15, 0.2, 0.25), "")
-    for x in [-0.85, 0.85]:
-        for z in [-1.4, 1.4]:
-            add_box(pos + Vector3(x, 0.35, z), Vector3(0.35, 0.35, 0.35), Color(0.05, 0.05, 0.05), "")
-    return body
+func _passenger_coach(pos: Vector3) -> void:
+    var n := Node3D.new()
+    n.position = pos
+    world_root.add_child(n)
+    _box(n, Vector3(0, 1.3, 0), Vector3(2.65, 2.35, 4.0), Color(0.04, 0.36, 0.29), 0.2)
+    _box(n, Vector3(0, 2.52, 0), Vector3(2.55, 0.12, 3.9), Color(0.78, 0.12, 0.1))
+    for x in [-1.34, 1.34]:
+        for z in [-1.1, 0, 1.1]:
+            _box(n, Vector3(x, 1.72, z), Vector3(0.06, 0.64, 0.62), Color(0.48, 0.78, 0.86))
+        _wheel(n, Vector3(x, 0.5, -1.15))
+        _wheel(n, Vector3(x, 0.5, 1.15))
 
-func make_station():
-    add_box(Vector3(0, 0.15, 4), Vector3(10, 0.3, 2), Color(0.55, 0.55, 0.55), "")
-    add_box(Vector3(0, 2.3, 5), Vector3(9, 0.25, 0.3), Color(0.2, 0.3, 0.45), "")
-    add_title("বাংলাদেশ রেলওয়ে — স্টেশন", Vector3(0, 2.8, 5), 0.3)
+func _freight_wagon(pos: Vector3) -> void:
+    var n := Node3D.new()
+    n.position = pos
+    world_root.add_child(n)
+    _box(n, Vector3(0, 0.9, 0), Vector3(2.7, 1.55, 4.1), Color(0.48, 0.28, 0.12))
+    for x in [-1.2, 1.2]:
+        _box(n, Vector3(x, 1.8, 0), Vector3(0.12, 1.0, 4.0), Color(0.3, 0.19, 0.1))
+        _wheel(n, Vector3(x, 0.42, -1.2))
+        _wheel(n, Vector3(x, 0.42, 1.2))
 
-func add_signal():
-    add_box(Vector3(3, 1.5, -1), Vector3(0.15, 3, 0.15), Color(0.2, 0.2, 0.2), "")
-    add_box(Vector3(3, 3, -1), Vector3(0.7, 0.8, 0.5), Color(0.12, 0.12, 0.12), "")
-    var lamp_color := Color.GREEN if signal_green else Color.RED
-    add_box(Vector3(3, 3, -0.7), Vector3(0.3, 0.3, 0.15), lamp_color, "")
+func _wheel(parent: Node3D, pos: Vector3) -> void:
+    var m := MeshInstance3D.new()
+    var c := CylinderMesh.new()
+    c.top_radius = 0.4
+    c.bottom_radius = 0.4
+    c.height = 0.24
+    m.mesh = c
+    m.position = pos
+    m.rotation_degrees.z = 90
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.08, 0.09, 0.1)
+    mat.metallic = 0.65
+    m.material_override = mat
+    parent.add_child(m)
 
-func make_cab():
-    add_box(Vector3(0, 1, -1), Vector3(8, 0.2, 0.2), Color(0.12, 0.16, 0.2), "")
-    add_box(Vector3(-2, 1.3, 0), Vector3(1, 0.6, 0.6), Color(0.08, 0.1, 0.12), "")
-    add_box(Vector3(2, 1.3, 0), Vector3(1, 0.6, 0.6), Color(0.08, 0.1, 0.12), "")
-    add_title("সামনে রেলপথ", Vector3(0, 2, -2), 0.3)
+func _station() -> void:
+    _box(world_root, Vector3(4.2, 0.2, -1), Vector3(4.2, 0.42, 22), Color(0.56, 0.58, 0.59))
+    _box(world_root, Vector3(4.2, 3.15, -1), Vector3(4.5, 0.22, 18), Color(0.12, 0.2, 0.25))
+    for x in [2.1, 6.3]:
+        _box(world_root, Vector3(x, 1.7, -1), Vector3(0.18, 3, 0.18), Color(0.72, 0.74, 0.75))
+    _label3d("বাংলাদেশ রেলওয়ে  •  STATION", Vector3(4.2, 3.65, -1), 34)
 
-func add_box(pos: Vector3, size: Vector3, color: Color, action: String) -> StaticBody3D:
-    var body := StaticBody3D.new()
-    body.position = pos
-    if action != "":
-        body.set_meta("action", action)
+func _person(pos: Vector3, idx: int) -> void:
+    _cylinder(world_root, pos + Vector3(0, 0.72, 0), 0.2, 1.15, Color(0.15 + float(idx) * 0.06, 0.28, 0.65))
+    _sphere(world_root, pos + Vector3(0, 1.45, 0), 0.21, Color(0.72, 0.48, 0.32))
+
+func _signal() -> void:
+    _box(world_root, Vector3(3, 1.7, -1), Vector3(0.18, 3.4, 0.18), Color(0.16, 0.17, 0.18))
+    _box(world_root, Vector3(3, 3.45, -1), Vector3(0.82, 1.3, 0.5), Color(0.04, 0.05, 0.06))
+    _sphere(world_root, Vector3(3, 3.75, -0.7), 0.23, Color(0.12, 0.95, 0.24) if green_signal else Color(0.95, 0.08, 0.06), true)
+
+func _driving_scene() -> void:
+    _landscape()
+    _track()
+    for i in range(12):
+        _tree(Vector3(float((i % 2) * 17 - 8), 0, float(-12 - i * 6)))
+    # Driver cab framing around the forward windshield view.
+    _box(world_root, Vector3(0, 1.12, 5.0), Vector3(7.5, 0.35, 1.0), Color(0.07, 0.1, 0.12))
+    _box(world_root, Vector3(-3.55, 2.6, 5.0), Vector3(0.3, 3.1, 1.0), Color(0.08, 0.12, 0.14))
+    _box(world_root, Vector3(3.55, 2.6, 5.0), Vector3(0.3, 3.1, 1.0), Color(0.08, 0.12, 0.14))
+    _box(world_root, Vector3(0, 4.1, 5.0), Vector3(7.4, 0.25, 1.0), Color(0.08, 0.12, 0.14))
+    _box(world_root, Vector3(0, 1.45, 3.8), Vector3(6.8, 0.3, 0.8), Color(0.04, 0.07, 0.09))
+    for x in [-2.3, -0.8, 0.8, 2.3]:
+        _cylinder(world_root, Vector3(x, 1.85, 3.65), 0.22, 0.12, Color(0.1, 0.75, 0.65), true)
+    _label3d("SPEED  %03d km/h     SIGNAL  GREEN" % int(speed), Vector3(0, 2.35, 3.35), 28)
+
+func _tree(pos: Vector3) -> void:
+    _cylinder(world_root, pos + Vector3(0, 1.4, 0), 0.25, 2.8, Color(0.3, 0.18, 0.1))
+    _sphere(world_root, pos + Vector3(0, 3.1, 0), 1.25, Color(0.07, 0.32, 0.13))
+    _sphere(world_root, pos + Vector3(0.65, 2.9, 0.2), 0.8, Color(0.1, 0.4, 0.16))
+
+func _house(pos: Vector3) -> void:
+    _box(world_root, pos + Vector3(0, 1, 0), Vector3(4, 2, 3), Color(0.68, 0.53, 0.34))
+    _box(world_root, pos + Vector3(0, 2.2, 0), Vector3(4.6, 0.25, 3.5), Color(0.3, 0.16, 0.1))
+
+func _marker(x: float) -> void:
+    _cylinder(world_root, Vector3(x, 0.65, 0), 0.12, 1.3, Color(0.95, 0.75, 0.15))
+    _label3d("রুট নির্বাচন", Vector3(x, 1.7, 0), 28)
+
+func _box(parent: Node3D, pos: Vector3, size: Vector3, color: Color, metal: float = 0.05) -> MeshInstance3D:
     var mesh := MeshInstance3D.new()
-    var box := BoxMesh.new()
-    box.size = size
-    mesh.mesh = box
+    var shape := BoxMesh.new()
+    shape.size = size
+    mesh.mesh = shape
     var mat := StandardMaterial3D.new()
     mat.albedo_color = color
-    mat.metallic = 0.15
+    mat.metallic = metal
+    mat.roughness = 0.42
     mesh.material_override = mat
-    body.add_child(mesh)
-    var collision := CollisionShape3D.new()
-    var shape := BoxShape3D.new()
-    shape.size = size
-    collision.shape = shape
-    body.add_child(collision)
-    add_child(body)
-    return body
+    mesh.position = pos
+    parent.add_child(mesh)
+    return mesh
 
-func add_title(value: String, pos: Vector3, size: float):
+func _sphere(parent: Node3D, pos: Vector3, radius: float, color: Color, glow: bool = false) -> void:
+    var mesh := MeshInstance3D.new()
+    var shape := SphereMesh.new()
+    shape.radius = radius
+    shape.height = radius * 2.0
+    mesh.mesh = shape
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    if glow:
+        mat.emission_enabled = true
+        mat.emission = color
+        mat.emission_energy_multiplier = 1.4
+    mesh.material_override = mat
+    mesh.position = pos
+    parent.add_child(mesh)
+
+func _cylinder(parent: Node3D, pos: Vector3, radius: float, height: float, color: Color) -> void:
+    var mesh := MeshInstance3D.new()
+    var shape := CylinderMesh.new()
+    shape.top_radius = radius
+    shape.bottom_radius = radius
+    shape.height = height
+    mesh.mesh = shape
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mesh.material_override = mat
+    mesh.position = pos
+    parent.add_child(mesh)
+
+func _label3d(value: String, pos: Vector3, font_size: int) -> void:
     var label := Label3D.new()
     label.text = value
     label.position = pos
-    label.font_size = int(32 * size)
-    label.pixel_size = 0.01
+    label.font_size = font_size
+    label.pixel_size = 0.012
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    label.modulate = Color(1, 1, 1)
-    add_child(label)
+    world_root.add_child(label)
 
-func add_button(value: String, pos: Vector3, action: String, color: Color):
-    add_box(pos, Vector3(2.7, 0.8, 0.8), color, action)
-    add_title(value, pos + Vector3(0, 0.65, 0), 0.28)
-
-func _unhandled_input(event):
-    var screen_pos := Vector2.ZERO
-    var pressed := false
-
-    if event is InputEventScreenTouch and event.pressed:
-        screen_pos = event.position
-        pressed = true
-    elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-        screen_pos = event.position
-        pressed = true
-
-    if pressed:
-        var origin := camera.project_ray_origin(screen_pos)
-        var direction := camera.project_ray_normal(screen_pos)
-        var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 100)
-        var hit := get_world_3d().direct_space_state.intersect_ray(query)
-        if not hit.is_empty():
-            var target = hit.collider
-            if target.has_meta("action"):
-                handle_action(str(target.get_meta("action")))
-
-func handle_action(action: String):
+func _act(action: String) -> void:
     match action:
-        "start":
-            stage = "route"
+        "start": stage = "route"
         "route1", "route2", "route3":
-            selected_route = "ডেমো রুট " + action.substr(5, 1)
+            route_name = "ডেমো রুট " + action.substr(5, 1)
             stage = "train"
-        "train1", "train2", "train3":
-            selected_train = "ডেমো ট্রেন " + action.substr(5, 1)
+        "diesel":
+            train_name = "ডেমো ডিজেল লোকোমোটিভ"
             stage = "coaches"
-        "add_coach":
-            coach_count = mini(coach_count + 1, 12)
-        "remove_coach":
-            coach_count = maxi(coach_count - 1, 1)
-        "continue":
-            passengers_boarded = false
-            doors_closed = false
-            stage = "passengers"
+        "passenger":
+            train_name = "ডেমো যাত্রীবাহী ট্রেন"
+            stage = "coaches"
+        "freight":
+            train_name = "ডেমো মালবাহী ট্রেন"
+            stage = "coaches"
+        "add": coach_count = mini(coach_count + 1, 12)
+        "remove": coach_count = maxi(coach_count - 1, 1)
+        "platform": stage = "platform"
         "board":
-            passengers_boarded = true
-            message = "যাত্রীরা উঠেছেন — এবার দরজা বন্ধ করুন"
-        "close_doors":
-            if passengers_boarded:
+            boarded = true
+            info.text = "সব যাত্রী উঠেছেন — দরজা বন্ধ করুন"
+        "doors":
+            if boarded:
                 doors_closed = true
-                message = "দরজা বন্ধ — সিগন্যাল পরীক্ষা করুন"
                 stage = "signal"
             else:
-                message = "আগে যাত্রী ওঠান"
-        "green_signal":
+                info.text = "আগে যাত্রী ওঠান"
+        "signal_green":
             if doors_closed:
-                signal_green = true
+                green_signal = true
             else:
-                message = "আগে যাত্রী ওঠানো ও দরজা বন্ধ করুন"
-        "enter_cab":
-            if signal_green:
-                stage = "cab"
+                info.text = "আগে দরজা বন্ধ করুন"
+        "cab":
+            if green_signal: stage = "cab"
+        "throttle":
+            if stage == "drive":
+                speed = minf(speed + 8.0, 100.0)
+                distance_m += speed * 0.45
+        "brake": speed = maxf(speed - 18.0, 0.0)
+        "horn": info.text = "হর্ন বাজানো হলো!"
+        "switch": info.text = "ডেমো পয়েন্ট: বিকল্প লাইন নির্বাচন"
+        "pause": stage = "paused"
+        "resume": stage = "drive"
+        "home": stage = "logo"
+        "back":
+            if stage == "train": stage = "route"
+            elif stage == "coaches": stage = "train"
+            elif stage == "platform": stage = "coaches"
+            elif stage == "signal": stage = "platform"
+        "next", "restart":
+            stage = "route"
+            speed = 0
+            distance_m = 0
+            boarded = false
+            doors_closed = false
+            green_signal = false
+            coach_count = 5
         "drive":
             stage = "drive"
             speed = 0
-        "throttle":
-            speed = minf(speed + 10, 100)
-        "brake":
-            speed = maxf(speed - 20, 0)
-        "horn":
-            message = "হর্ন বাজানো হলো!"
-        "finish":
-            if speed <= 10:
-                stage = "complete"
-            else:
-                message = "গন্তব্যে থামার আগে ব্রেক করুন"
-        "restart":
-            stage = "route"
-            speed = 0
-            coach_count = 5
-            signal_green = false
-            passengers_boarded = false
-            doors_closed = false
-            message = ""
-    show_stage()
+            distance_m = 0
+    _show_stage()
