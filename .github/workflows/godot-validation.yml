@@ -100,9 +100,19 @@ jobs:
           echo "ANDROID_HOME=/usr/lib/android-sdk" >> "$GITHUB_ENV"
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable" "$HOME/.android"
           wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/godot-templates.tpz
-          unzip -q /tmp/godot-templates.tpz -d "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          find /tmp/godot-templates -type f -name 'android_debug.apk' -exec cp {} "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk" \\;
+          find /tmp/godot-templates -type f -name 'android_release.apk' -exec cp {} "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_release.apk" \\;
+          find /tmp/godot-templates -type f -name 'android_source.zip' -exec cp {} "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" \\;
+          find /tmp/godot-templates -type f -name 'version.txt' -exec cp {} "$HOME/.local/share/godot/export_templates/4.4.1.stable/version.txt" \\;
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_release.apk"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          sdkmanager --sdk_root=/usr/lib/android-sdk "platforms;android-33" "build-tools;33.0.2"
+          yes | sdkmanager --sdk_root=/usr/lib/android-sdk --licenses
+          sdkmanager --sdk_root=/usr/lib/android-sdk --install "platforms;android-33" "build-tools;33.0.2" "platform-tools"
+          test -d /usr/lib/android-sdk/platforms/android-33
+          test -d /usr/lib/android-sdk/build-tools/33.0.2
       - name: Import project and parse scripts
         run: |
           godot --headless --editor --path . --quit
