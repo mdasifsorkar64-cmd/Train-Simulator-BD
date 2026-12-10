@@ -70,7 +70,10 @@ func _process(delta: float) -> void:
                 item.position.z += speed * delta * 0.06
                 if item.position.z > 16.0:
                     item.position.z -= 78.0
-        cam.position.x = sin(distance_m / 180.0) * 0.7
+        var curve_offset := sin(distance_m / 180.0) * 0.7
+        if distance_m >= 700.0 and junction_branch == 1:
+            curve_offset += 1.8
+        cam.position.x = curve_offset
         cam.rotation_degrees.y = sin(distance_m / 180.0) * 3.0
     if distance_m >= 300.0:
         for gate in crossing_gates:
@@ -175,11 +178,12 @@ func _build_audio() -> void:
 func _process_audio(delta: float) -> void:
     if not is_instance_valid(engine_audio):
         return
-    if stage == "drive" and not engine_audio.playing:
+    var should_play := stage == "drive" or chime_time > 0.0
+    if should_play and not engine_audio.playing:
         engine_audio.play()
-    elif stage != "drive" and engine_audio.playing:
+    elif not should_play and engine_audio.playing:
         engine_audio.stop()
-    if stage != "drive":
+    if stage != "drive" and chime_time <= 0.0:
         return
     horn_time = maxf(0.0, horn_time - delta)
     var playback := engine_audio.get_stream_playback() as AudioStreamGeneratorPlayback
@@ -709,6 +713,7 @@ func _act(action: String) -> void:
         "platform": stage = "platform"
         "board":
             boarded = true
+            chime_time = 0.9
             info.text = "সব যাত্রী উঠেছেন — দরজা বন্ধ করুন"
         "doors":
             if boarded:
