@@ -69,7 +69,7 @@ func _process(delta: float) -> void:
     if distance_m >= 300.0:
         for gate in crossing_gates:
             if is_instance_valid(gate):
-                gate.rotation_degrees.z = -72.0 if x < 0.0 else 72.0 if distance_m < 380.0 else (-72.0 if gate.position.x < 0.0 else 72.0)
+                gate.rotation_degrees.z = 0.0 if distance_m < 380.0 else (-72.0 if gate.position.x < 0.0 else 72.0)
     if distance_m >= SIGNAL_DISTANCE and not signal_passed:
         signal_red = true
     if distance_m > SIGNAL_FAIL_DISTANCE and signal_red and speed > 1.0:
@@ -524,7 +524,8 @@ func _driving_scene() -> void:
     _box(world_root, Vector3(0, 1.45, 3.8), Vector3(6.8, 0.3, 0.8), Color(0.04, 0.07, 0.09))
     for x in [-2.3, -0.8, 0.8, 2.3]:
         _cylinder(world_root, Vector3(x, 1.85, 3.65), 0.22, 0.12, Color(0.1, 0.75, 0.65), true)
-    var signal_text := "RED" if signal_red and not signal_passed else "GREEN"\n    _label3d("SPEED  %03d km/h     SIGNAL  %s" % [int(speed), signal_text], Vector3(0, 2.35, 3.35), 28)
+    var signal_text := "RED" if signal_red and not signal_passed else "GREEN"
+    _label3d("SPEED  %03d km/h     SIGNAL  %s" % [int(speed), signal_text], Vector3(0, 2.35, 3.35), 28)
 
 func _parallel_track() -> void:
     _box(world_root, Vector3(5.0, -0.06, -8), Vector3(3.2, 0.15, 78), Color(0.27, 0.25, 0.22))
