@@ -36,6 +36,8 @@ var gear_notch := 1
 var brake_level := 0.0
 var emergency_brake := false
 var junction_branch := 0
+var junction_selected := false
+var drive_signal_lamp: MeshInstance3D
 var weather_mode := 0
 var junction_node: Node3D
 var engine_audio: AudioStreamPlayer
@@ -93,6 +95,10 @@ func _process(delta: float) -> void:
     if distance_m > SIGNAL_FAIL_DISTANCE and signal_red and speed > 1.0:
         _end_run("লাল সিগন্যাল অমান্য করেছেন! যাত্রা ব্যর্থ।")
         return
+    if distance_m >= 720.0 and (not junction_selected or junction_branch != 1):
+        _end_run("জংশনে সঠিক লাইন নির্বাচন হয়নি। যাত্রা ব্যর্থ।")
+        return
+    _update_drive_signal()
     if distance_m >= DESTINATION_DISTANCE:
         if speed <= 6.0:
             speed = 0.0
@@ -589,6 +595,7 @@ func _driving_scene() -> void:
     _curve_track()
     _parallel_track()
     _junction()
+    _build_drive_signal()
     _other_train()
     _level_crossing()
     _weather_visuals()
@@ -643,6 +650,34 @@ func _other_train() -> void:
         for z in [-1.8, 1.8]:
             _wheel(passing_train, Vector3(x, 0.5, z))
     moving_nodes.append(passing_train)
+
+func _build_drive_signal() -> void:
+    _box(world_root, Vector3(3.0, 1.7, -34.0), Vector3(0.18, 3.4, 0.18), Color(0.16, 0.17, 0.18))
+    _box(world_root, Vector3(3.0, 3.45, -34.0), Vector3(0.82, 1.3, 0.5), Color(0.04, 0.05, 0.06))
+    drive_signal_lamp = MeshInstance3D.new()
+    var lamp_mesh := SphereMesh.new()
+    lamp_mesh.radius = 0.23
+    lamp_mesh.height = 0.46
+    drive_signal_lamp.mesh = lamp_mesh
+    drive_signal_lamp.position = Vector3(3.0, 3.75, -33.7)
+    var lamp_material := StandardMaterial3D.new()
+    lamp_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    lamp_material.emission_enabled = true
+    lamp_material.emission_energy_multiplier = 1.8
+    drive_signal_lamp.material_override = lamp_material
+    world_root.add_child(drive_signal_lamp)
+    _update_drive_signal()
+
+func _update_drive_signal() -> void:
+    if not is_instance_valid(drive_signal_lamp):
+        return
+    var material := drive_signal_lamp.material_override as StandardMaterial3D
+    if material == null:
+        return
+    var is_red := signal_red and not signal_passed
+    var lamp_color := Color(1.0, 0.04, 0.02) if is_red else Color(0.08, 1.0, 0.18)
+    material.albedo_color = lamp_color
+    material.emission = lamp_color
 
 func _level_crossing() -> void:
     crossing_gates.clear()
@@ -821,6 +856,7 @@ func _act(action: String) -> void:
             refresh_stage = false
         "switch":
             junction_branch = 1 - junction_branch
+            junction_selected = true
             info.text = "জংশন: " + ("সঠিক গন্তব্য লাইন" if junction_branch == 1 else "বিকল্প লাইন")
             if is_instance_valid(junction_node):
                 junction_node.rotation_degrees.y = 0.0 if junction_branch == 1 else 8.0
@@ -866,6 +902,7 @@ func _act(action: String) -> void:
             brake_level = 0.0
             emergency_brake = false
             junction_branch = 0
+            junction_selected = false
             signal_red = false
             signal_passed = false
         "next", "restart":
@@ -893,6 +930,7 @@ func _act(action: String) -> void:
                 brake_level = 0.0
                 emergency_brake = false
                 junction_branch = 0
+                junction_selected = false
                 signal_red = false
                 signal_passed = false
     if refresh_stage:
