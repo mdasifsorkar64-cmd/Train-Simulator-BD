@@ -89,6 +89,7 @@ func _end_run(message: String) -> void:
 
 func _ready() -> void:
     _build_environment()
+    _build_audio()
     _build_hud()
     _show_stage()
 
@@ -142,6 +143,47 @@ func _apply_environment_mode() -> void:
     world_environment.environment.fog_enabled = fog_mode
     world_environment.environment.fog_light_color = Color(0.68, 0.73, 0.78) if not night_mode else Color(0.12, 0.16, 0.23)
     world_environment.environment.fog_density = 0.025 if fog_mode else 0.0
+
+
+func _build_audio() -> void:
+    engine_audio = AudioStreamPlayer.new()
+    var generator := AudioStreamGenerator.new()
+    generator.mix_rate = 22050.0
+    generator.buffer_length = 0.18
+    engine_audio.stream = generator
+    engine_audio.volume_db = -12.0
+    add_child(engine_audio)
+
+func _process_audio(delta: float) -> void:
+    if not is_instance_valid(engine_audio):
+        return
+    if stage == "drive" and not engine_audio.playing:
+        engine_audio.play()
+    elif stage != "drive" and engine_audio.playing:
+        engine_audio.stop()
+    if stage != "drive":
+        return
+    horn_time = maxf(0.0, horn_time - delta)
+    var playback := engine_audio.get_stream_playback() as AudioStreamGeneratorPlayback
+    if playback == null:
+        return
+    for i in range(playback.get_frames_available()):
+        engine_phase += TAU * (38.0 + speed * 1.7) / 22050.0
+        if engine_phase > TAU:
+            engine_phase -= TAU
+        var sample := sin(engine_phase) * 0.09
+        if horn_time > 0.0:
+            sample += (sin(engine_phase * 7.2) + sin(engine_phase * 8.4)) * 0.13
+        playback.push_frame(Vector2(sample, sample))
+
+func _current_speed_limit() -> float:
+    if train_name.find("মালবাহী") >= 0:
+        return 55.0
+    if weather_mode == 1:
+        return 62.0
+    if weather_mode == 2:
+        return 48.0
+    return 80.0
 
 func _build_hud() -> void:
     hud = CanvasLayer.new()
