@@ -37,6 +37,7 @@ var junction_node: Node3D
 var engine_audio: AudioStreamPlayer
 var engine_phase := 0.0
 var horn_time := 0.0
+var chime_time := 0.0
 const SIGNAL_DISTANCE := 450.0
 const SIGNAL_FAIL_DISTANCE := 600.0
 const DESTINATION_DISTANCE := 1000.0
@@ -173,9 +174,13 @@ func _process_audio(delta: float) -> void:
         if engine_phase > TAU:
             engine_phase -= TAU
         var sample := sin(engine_phase) * 0.09
+        sample += sin(engine_phase * 13.7) * minf(speed / 1800.0, 0.035)
         if horn_time > 0.0:
             sample += (sin(engine_phase * 7.2) + sin(engine_phase * 8.4)) * 0.13
+        if chime_time > 0.0:
+            sample += (sin(engine_phase * 15.0) + sin(engine_phase * 19.0)) * 0.07
         playback.push_frame(Vector2(sample, sample))
+    chime_time = maxf(0.0, chime_time - delta)
 
 func _current_speed_limit() -> float:
     if train_name.find("মালবাহী") >= 0:
@@ -380,6 +385,7 @@ func _show_stage() -> void:
             _button("আবার চেষ্টা", "retry")
             _button("মূল মেনু", "home")
         "complete":
+            chime_time = 1.4
             _landscape()
             _track()
             _station()
@@ -672,6 +678,13 @@ func _act(action: String) -> void:
             refresh_stage = false
         "brake":
             brake_level = minf(brake_level + 0.2, 1.0)
+            throttle_notch = 0
+            refresh_stage = false
+        "release_brake":
+            brake_level = 0.0
+            refresh_stage = false
+        "emergency":
+            brake_level = 1.0
             throttle_notch = 0
             refresh_stage = false
         "horn":
