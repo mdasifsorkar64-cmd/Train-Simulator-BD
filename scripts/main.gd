@@ -254,6 +254,7 @@ func _junction() -> void:
     var right_branch := _box(junction_node, Vector3(0.8, 0.14, -4.8), Vector3(0.13, 0.16, 5.5), Color(0.75, 0.75, 0.75), 0.75)
     right_branch.rotation_degrees.y = 18.0
     _label3d("JUNCTION • SELECT ROUTE", Vector3(0, 2.7, -2), 22)
+    moving_nodes.append(junction_node)
 
 func _build_hud() -> void:
     hud = CanvasLayer.new()
@@ -554,6 +555,7 @@ func _curve_track() -> void:
         for rail_side in [-0.72, 0.72]:
             var rail := _box(world_root, Vector3(bend + rail_side, 0.09, z), Vector3(0.14, 0.18, 2.1), Color(0.62, 0.66, 0.68), 0.75)
             rail.rotation_degrees.y = yaw
+            moving_nodes.append(rail)
         var sleeper := _box(world_root, Vector3(bend, 0, z), Vector3(2.25, 0.15, 0.28), Color(0.43, 0.27, 0.15))
         sleeper.rotation_degrees.y = yaw
         moving_nodes.append(bed)
@@ -562,7 +564,8 @@ func _curve_track() -> void:
 func _parallel_track() -> void:
     _box(world_root, Vector3(5.0, -0.06, -8), Vector3(3.2, 0.15, 78), Color(0.27, 0.25, 0.22))
     for x in [4.28, 5.72]:
-        _box(world_root, Vector3(x, 0.09, -8), Vector3(0.14, 0.18, 78), Color(0.62, 0.66, 0.68), 0.75)
+        var rail := _box(world_root, Vector3(x, 0.09, -8), Vector3(0.14, 0.18, 78), Color(0.62, 0.66, 0.68), 0.75)
+        moving_nodes.append(rail)
     for z in range(-46, 31, 2):
         var sleeper := _box(world_root, Vector3(5.0, 0, float(z)), Vector3(2.25, 0.15, 0.28), Color(0.43, 0.27, 0.15))
         moving_nodes.append(sleeper)
