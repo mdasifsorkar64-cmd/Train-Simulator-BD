@@ -87,7 +87,7 @@ func _process(delta: float) -> void:
     if distance_m >= 300.0:
         for gate in crossing_gates:
             if is_instance_valid(gate):
-                gate.rotation_degrees.z = 0.0 if distance_m < 380.0 else (-72.0 if gate.position.x < 0.0 else 72.0)
+                gate.rotation_degrees.z = 0.0 if distance_m < 520.0 else (-72.0 if gate.position.x < 0.0 else 72.0)
     if distance_m >= SIGNAL_DISTANCE and not signal_passed:
         signal_red = true
     if distance_m > SIGNAL_FAIL_DISTANCE and signal_red and speed > 1.0:
@@ -106,7 +106,7 @@ func _process(delta: float) -> void:
         last_hud_update = 0.0
         if is_instance_valid(info):
             var sig := "লাল" if signal_red and not signal_passed else "সবুজ"
-            var warning := " • সিগন্যালের জন্য ব্রেক করুন" if distance_m >= 220.0 and not signal_passed else ""
+            var warning := " • সিগন্যালের জন্য ব্রেক করুন" if distance_m >= 150.0 and not signal_passed else ""
             var destination_hint := " • গন্তব্য কাছে, গতি কমান" if distance_m >= 850.0 else ""
             var junction_hint := " • জংশনে লাইন নির্বাচন করুন" if distance_m >= 650.0 and distance_m < 720.0 else ""
             info.text = "গতি %d/%d km/h • %d/1000 m • সিগন্যাল %s%s%s%s" % [int(speed), int(_current_speed_limit()), int(distance_m), sig, warning, destination_hint, junction_hint]
@@ -292,7 +292,7 @@ func _weather_visuals() -> void:
 
 func _junction() -> void:
     junction_node = Node3D.new()
-    junction_node.position = Vector3(0, 0, -52)
+    junction_node.position = Vector3(0, 0, -155)
     world_root.add_child(junction_node)
     _box(junction_node, Vector3(0, -0.04, 0), Vector3(3.3, 0.12, 10), Color(0.28, 0.26, 0.22))
     _box(junction_node, Vector3(-1.3, 0.12, -2), Vector3(0.12, 0.16, 8), Color(0.65, 0.68, 0.7))
@@ -647,7 +647,7 @@ func _other_train() -> void:
 func _level_crossing() -> void:
     crossing_gates.clear()
     var crossing := Node3D.new()
-    crossing.position = Vector3(0, 0, -30)
+    crossing.position = Vector3(0, 0, -110)
     world_root.add_child(crossing)
     _box(crossing, Vector3(0, 0.08, 0), Vector3(16, 0.16, 4.2), Color(0.12, 0.13, 0.14))
     for x in [-2.6, 2.6]:
