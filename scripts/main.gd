@@ -185,6 +185,41 @@ func _current_speed_limit() -> float:
         return 48.0
     return 80.0
 
+
+func _weather_visuals() -> void:
+    if weather_mode == 0:
+        return
+    fog_mode = true
+    _apply_environment_mode()
+    if weather_mode == 2:
+        var rain := GPUParticles3D.new()
+        rain.amount = 450
+        rain.lifetime = 1.3
+        rain.position = Vector3(0, 7, -12)
+        rain.visibility_aabb = AABB(Vector3(-18, -8, -42), Vector3(36, 18, 70))
+        var process := ParticleProcessMaterial.new()
+        process.direction = Vector3(0.1, -1.0, 0.0)
+        process.initial_velocity_min = 16.0
+        process.initial_velocity_max = 22.0
+        process.gravity = Vector3(0, -9.8, 0)
+        process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+        process.emission_box_extents = Vector3(18, 5, 35)
+        rain.process_material = process
+        var streak := BoxMesh.new()
+        streak.size = Vector3(0.025, 0.32, 0.025)
+        rain.draw_pass_1 = streak
+        world_root.add_child(rain)
+        rain.emitting = true
+
+func _junction() -> void:
+    junction_node = Node3D.new()
+    junction_node.position = Vector3(0, 0, -52)
+    world_root.add_child(junction_node)
+    _box(junction_node, Vector3(0, -0.04, 0), Vector3(3.3, 0.12, 10), Color(0.28, 0.26, 0.22))
+    _box(junction_node, Vector3(-1.3, 0.12, -2), Vector3(0.12, 0.16, 8), Color(0.65, 0.68, 0.7))
+    _box(junction_node, Vector3(1.3, 0.12, -2), Vector3(0.12, 0.16, 8), Color(0.65, 0.68, 0.7))
+    _label3d("JUNCTION • SELECT ROUTE", Vector3(0, 2.7, -2), 22)
+
 func _build_hud() -> void:
     hud = CanvasLayer.new()
     add_child(hud)
@@ -441,8 +476,10 @@ func _driving_scene() -> void:
     _landscape()
     _track()
     _parallel_track()
+    _junction()
     _other_train()
     _level_crossing()
+    _weather_visuals()
     for i in range(12):
         _tree(Vector3(float((i % 2) * 17 - 8), 0, float(-12 - i * 6)))
     # Driver cab framing around the forward windshield view.
