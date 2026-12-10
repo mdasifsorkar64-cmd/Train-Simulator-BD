@@ -3,6 +3,8 @@ name: Godot Project Validation
 on:
   push:
     branches: [gameplay-completion]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
