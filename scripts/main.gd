@@ -382,6 +382,8 @@ func _signal() -> void:
 func _driving_scene() -> void:
     _landscape()
     _track()
+    _parallel_track()
+    _other_train()
     _level_crossing()
     for i in range(12):
         _tree(Vector3(float((i % 2) * 17 - 8), 0, float(-12 - i * 6)))
@@ -394,6 +396,28 @@ func _driving_scene() -> void:
     for x in [-2.3, -0.8, 0.8, 2.3]:
         _cylinder(world_root, Vector3(x, 1.85, 3.65), 0.22, 0.12, Color(0.1, 0.75, 0.65), true)
     var signal_text := "RED" if signal_red and not signal_passed else "GREEN"\n    _label3d("SPEED  %03d km/h     SIGNAL  %s" % [int(speed), signal_text], Vector3(0, 2.35, 3.35), 28)
+
+func _parallel_track() -> void:
+    _box(world_root, Vector3(5.0, -0.06, -8), Vector3(3.2, 0.15, 78), Color(0.27, 0.25, 0.22))
+    for x in [4.28, 5.72]:
+        _box(world_root, Vector3(x, 0.09, -8), Vector3(0.14, 0.18, 78), Color(0.62, 0.66, 0.68), 0.75)
+    for z in range(-46, 31, 2):
+        var sleeper := _box(world_root, Vector3(5.0, 0, float(z)), Vector3(2.25, 0.15, 0.28), Color(0.43, 0.27, 0.15))
+        moving_nodes.append(sleeper)
+
+func _other_train() -> void:
+    var passing_train := Node3D.new()
+    passing_train.position = Vector3(5.0, 0, -58)
+    world_root.add_child(passing_train)
+    _box(passing_train, Vector3(0, 1.3, 0), Vector3(2.6, 2.3, 5.0), Color(0.72, 0.18, 0.08))
+    _box(passing_train, Vector3(0, 2.5, 0), Vector3(2.5, 0.12, 4.8), Color(0.12, 0.14, 0.17))
+    for z in [-1.5, 0.0, 1.5]:
+        _box(passing_train, Vector3(-1.32, 1.7, z), Vector3(0.06, 0.65, 0.72), Color(0.48, 0.78, 0.86))
+        _box(passing_train, Vector3(1.32, 1.7, z), Vector3(0.06, 0.65, 0.72), Color(0.48, 0.78, 0.86))
+    for x in [-0.95, 0.95]:
+        for z in [-1.8, 1.8]:
+            _wheel(passing_train, Vector3(x, 0.5, z))
+    moving_nodes.append(passing_train)
 
 func _level_crossing() -> void:
     crossing_gates.clear()
