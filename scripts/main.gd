@@ -70,6 +70,8 @@ func _process(delta: float) -> void:
                 item.position.z += speed * delta * 0.06
                 if item.position.z > 16.0:
                     item.position.z -= 78.0
+        cam.position.x = sin(distance_m / 180.0) * 0.7
+        cam.rotation_degrees.y = sin(distance_m / 180.0) * 3.0
     if distance_m >= 300.0:
         for gate in crossing_gates:
             if is_instance_valid(gate):
@@ -94,7 +96,8 @@ func _process(delta: float) -> void:
             var sig := "লাল" if signal_red and not signal_passed else "সবুজ"
             var warning := " • সামনে সিগন্যাল" if distance_m >= 320.0 and not signal_passed else ""
             var destination_hint := " • গন্তব্য কাছে, গতি কমান" if distance_m >= 850.0 else ""
-            info.text = "গতি %d/%d km/h • %d/1000 m • সিগন্যাল %s%s%s" % [int(speed), int(SPEED_LIMIT), int(distance_m), sig, warning, destination_hint]
+            var junction_hint := " • জংশনে লাইন নির্বাচন করুন" if distance_m >= 650.0 and distance_m < 720.0 else ""
+            info.text = "গতি %d/%d km/h • %d/1000 m • সিগন্যাল %s%s%s%s" % [int(speed), int(_current_speed_limit()), int(distance_m), sig, warning, destination_hint, junction_hint]
 
 func _end_run(message: String) -> void:
     speed = 0.0
@@ -318,7 +321,7 @@ func _show_stage() -> void:
                 _marker(x)
             cam.position = Vector3(12, 9, 14)
             cam.look_at(Vector3(0, 0, 0))
-            info.text = "3D রেলপথের ডেমো রুট নির্বাচন করুন"
+            info.text = "বাংলাদেশ রেলওয়ের যাচাইকৃত পরিষেবা থেকে রুট নির্বাচন করুন"
             _button("সিরাজগঞ্জ বাজার–ঢাকা", "route1")
             _button("ঢাকা–পঞ্চগড়", "route2")
             _button("ঢাকা–রাজশাহী", "route3")
