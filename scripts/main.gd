@@ -353,9 +353,10 @@ func _build_hud() -> void:
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     hud.add_child(root)
+    var viewport_size := get_viewport().get_visible_rect().size
     var top := PanelContainer.new()
-    top.position = Vector2(14, 12)
-    top.custom_minimum_size = Vector2(650, 118)
+    top.position = Vector2(12, 12)
+    top.custom_minimum_size = Vector2(minf(650.0, viewport_size.x * 0.54), 108.0)
     root.add_child(top)
     var v := VBoxContainer.new()
     top.add_child(v)
@@ -370,8 +371,9 @@ func _build_hud() -> void:
     v.add_child(info)
     instrument_panel = PanelContainer.new()
     instrument_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-    instrument_panel.position = Vector2(-252, 12)
-    instrument_panel.custom_minimum_size = Vector2(238, 164)
+    var instrument_width := minf(238.0, viewport_size.x * 0.28)
+    instrument_panel.position = Vector2(-instrument_width - 12.0, 12)
+    instrument_panel.custom_minimum_size = Vector2(instrument_width, 164)
     root.add_child(instrument_panel)
     var instruments := VBoxContainer.new()
     instrument_panel.add_child(instruments)
@@ -385,7 +387,8 @@ func _build_hud() -> void:
     speed_gauge = ProgressBar.new()
     speed_gauge.max_value = 80.0
     speed_gauge.show_percentage = false
-    speed_gauge.custom_minimum_size = Vector2(210, 16)
+    var gauge_width := maxf(120.0, instrument_width - 28.0)
+    speed_gauge.custom_minimum_size = Vector2(gauge_width, 16)
     instruments.add_child(speed_gauge)
     var throttle_label := Label.new()
     throttle_label.text = "থ্রটল"
@@ -393,7 +396,7 @@ func _build_hud() -> void:
     throttle_gauge = ProgressBar.new()
     throttle_gauge.max_value = 5.0
     throttle_gauge.show_percentage = false
-    throttle_gauge.custom_minimum_size = Vector2(210, 13)
+    throttle_gauge.custom_minimum_size = Vector2(gauge_width, 13)
     instruments.add_child(throttle_gauge)
     var brake_label := Label.new()
     brake_label.text = "ব্রেক"
@@ -401,7 +404,7 @@ func _build_hud() -> void:
     brake_gauge = ProgressBar.new()
     brake_gauge.max_value = 100.0
     brake_gauge.show_percentage = false
-    brake_gauge.custom_minimum_size = Vector2(210, 13)
+    brake_gauge.custom_minimum_size = Vector2(gauge_width, 13)
     instruments.add_child(brake_gauge)
     var route_label := Label.new()
     route_label.text = "যাত্রার অগ্রগতি"
@@ -409,7 +412,7 @@ func _build_hud() -> void:
     route_progress_gauge = ProgressBar.new()
     route_progress_gauge.max_value = DESTINATION_DISTANCE
     route_progress_gauge.show_percentage = false
-    route_progress_gauge.custom_minimum_size = Vector2(210, 13)
+    route_progress_gauge.custom_minimum_size = Vector2(gauge_width, 13)
     instruments.add_child(route_progress_gauge)
     controls = GridContainer.new()
     controls.columns = 4
