@@ -20,6 +20,7 @@ var paused_from_drive := false
 var train_visual: Node3D
 var cab_view := false
 var moving_nodes: Array[Node3D] = []
+var special_nodes: Array[Node3D] = []
 var wheel_nodes: Array[MeshInstance3D] = []
 var signal_red := false
 var signal_passed := false
@@ -50,8 +51,8 @@ var storm_flash_timer := 0.0
 var storm_flash_duration := 0.0
 var storm_flash_light: OmniLight3D
 var railway_services: Array = []
-const SIGNAL_DISTANCE := 450.0
-const SIGNAL_FAIL_DISTANCE := 600.0
+const SIGNAL_DISTANCE := 400.0
+const SIGNAL_FAIL_DISTANCE := 500.0
 const DESTINATION_DISTANCE := 1000.0
 const SPEED_LIMIT := 80.0
 
@@ -88,15 +89,20 @@ func _process(delta: float) -> void:
                 item.position.z += speed * delta * 0.06
                 if item.position.z > 16.0:
                     item.position.z -= 78.0
+        for item in special_nodes:
+            if is_instance_valid(item) and item.visible:
+                item.position.z += speed * delta * 0.06
+                if item.position.z > 16.0:
+                    item.visible = false
         var curve_offset := sin(distance_m / 180.0) * 0.7
         if distance_m >= 700.0 and junction_branch == 1:
             curve_offset += 1.8
         cam.position.x = curve_offset
         cam.rotation_degrees.y = sin(distance_m / 180.0) * 3.0
-    if distance_m >= 300.0:
+    if distance_m >= 240.0:
         for gate in crossing_gates:
             if is_instance_valid(gate):
-                gate.rotation_degrees.z = 0.0 if distance_m < 520.0 else (-72.0 if gate.position.x < 0.0 else 72.0)
+                gate.rotation_degrees.z = 0.0 if distance_m < 360.0 else (-72.0 if gate.position.x < 0.0 else 72.0)
     if distance_m >= SIGNAL_DISTANCE and not signal_passed:
         signal_red = true
     if distance_m > SIGNAL_FAIL_DISTANCE and signal_red and speed > 1.0:
@@ -293,7 +299,7 @@ func _weather_visuals() -> void:
         var streak := BoxMesh.new()
         streak.size = Vector3(0.025, 0.32, 0.025)
         rain.draw_pass_1 = streak
-        world_root.add_child(rain)
+        cam.add_child(rain)
         rain.emitting = true
     if weather_mode == 3:
         storm_flash_light = OmniLight3D.new()
@@ -305,7 +311,7 @@ func _weather_visuals() -> void:
 
 func _junction() -> void:
     junction_node = Node3D.new()
-    junction_node.position = Vector3(0, 0, -43.2)
+    junction_node.position = Vector3(0, 0, -155.5)
     world_root.add_child(junction_node)
     _box(junction_node, Vector3(0, -0.04, 0), Vector3(3.3, 0.12, 10), Color(0.28, 0.26, 0.22))
     _box(junction_node, Vector3(-1.3, 0.12, -2), Vector3(0.12, 0.16, 8), Color(0.65, 0.68, 0.7))
@@ -315,7 +321,7 @@ func _junction() -> void:
     junction_right_rail = _box(junction_node, Vector3(0.8, 0.14, -4.8), Vector3(0.13, 0.16, 5.5), Color(0.75, 0.75, 0.75), 0.75)
     junction_right_rail.rotation_degrees.y = 18.0
     _label3d("JUNCTION • SELECT ROUTE", Vector3(0, 2.7, -2), 22)
-    moving_nodes.append(junction_node)
+    special_nodes.append(junction_node)
 
 func _build_hud() -> void:
     hud = CanvasLayer.new()
@@ -360,6 +366,7 @@ func _button(caption: String, action: String) -> void:
 
 func _show_stage() -> void:
     moving_nodes.clear()
+    special_nodes.clear()
     wheel_nodes.clear()
     for n in world_root.get_children():
         n.queue_free()
@@ -461,6 +468,8 @@ func _show_stage() -> void:
             _button("←", "back")
         "cab", "drive", "paused":
             _driving_scene()
+            if distance_m > 0.0:
+                _restore_drive_world()
             cam.position = Vector3(0, 3.1, 4.5)
             cam.rotation_degrees = Vector3(-4, 0, 0)
             cab_view = true
@@ -662,7 +671,7 @@ func _other_train() -> void:
 
 func _build_drive_signal() -> void:
     var signal_root := Node3D.new()
-    signal_root.position = Vector3(0, 0, -27.0)
+    signal_root.position = Vector3(0, 0, -97.2)
     world_root.add_child(signal_root)
     _box(signal_root, Vector3(3.0, 1.7, 0), Vector3(0.18, 3.4, 0.18), Color(0.16, 0.17, 0.18))
     _box(signal_root, Vector3(3.0, 3.45, 0), Vector3(0.82, 1.3, 0.5), Color(0.04, 0.05, 0.06))
@@ -678,7 +687,28 @@ func _build_drive_signal() -> void:
     lamp_material.emission_energy_multiplier = 1.8
     drive_signal_lamp.material_override = lamp_material
     signal_root.add_child(drive_signal_lamp)
-    moving_nodes.append(signal_root)
+    special_nodes.append(signal_root)
+    _update_drive_signal()
+
+func _restore_drive_world() -> void:
+    var progress_offset := distance_m * 0.216
+    for item in moving_nodes:
+        if is_instance_valid(item):
+            item.position.z += progress_offset
+            while item.position.z > 16.0:
+                item.position.z -= 78.0
+            while item.position.z < -62.0:
+                item.position.z += 78.0
+    for item in special_nodes:
+        if is_instance_valid(item):
+            item.position.z += progress_offset
+            item.visible = item.position.z <= 16.0
+    for gate in crossing_gates:
+        if is_instance_valid(gate):
+            gate.rotation_degrees.z = 0.0 if distance_m >= 240.0 and distance_m < 360.0 else (-72.0 if gate.position.x < 0.0 else 72.0)
+    if is_instance_valid(junction_left_rail) and is_instance_valid(junction_right_rail):
+        junction_left_rail.rotation_degrees.y = 0.0 if junction_branch == 1 else -18.0
+        junction_right_rail.rotation_degrees.y = 18.0 if junction_branch == 1 else 0.0
     _update_drive_signal()
 
 func _update_drive_signal() -> void:
@@ -695,7 +725,7 @@ func _update_drive_signal() -> void:
 func _level_crossing() -> void:
     crossing_gates.clear()
     var crossing := Node3D.new()
-    crossing.position = Vector3(0, 0, -18)
+    crossing.position = Vector3(0, 0, -64.8)
     world_root.add_child(crossing)
     _box(crossing, Vector3(0, 0.08, 0), Vector3(16, 0.16, 4.2), Color(0.12, 0.13, 0.14))
     for x in [-2.6, 2.6]:
@@ -708,7 +738,7 @@ func _level_crossing() -> void:
     _box(crossing, Vector3(-6.0, 0.65, 2.6), Vector3(2.0, 1.1, 1.2), Color(0.15, 0.32, 0.78))
     _box(crossing, Vector3(6.0, 0.65, -2.6), Vector3(2.0, 1.1, 1.2), Color(0.72, 0.2, 0.08))
     _label3d("LEVEL CROSSING", Vector3(0, 3.0, -1.8), 22)
-    moving_nodes.append(crossing)
+    special_nodes.append(crossing)
 
 func _tree(pos: Vector3) -> void:
     var tree_root := Node3D.new()
