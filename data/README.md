@@ -2,7 +2,7 @@
 
 ## Included seed data
 
-`bangladesh_railway_western_services.json` contains a small, explicitly scoped set of Western Zone intercity service records transcribed from Bangladesh Railway's official Western Zone timetable No. 54, effective 10 March 2025.
+`bangladesh_railway_services.json` contains a small, explicitly scoped set of Western Zone intercity service records transcribed from Bangladesh Railway's official Western Zone timetable No. 54, effective 10 March 2025.
 
 Official page: https://railway.gov.bd/pages/static-pages/691997b8933eb65569dde71d
 
