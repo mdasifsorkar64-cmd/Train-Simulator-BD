@@ -871,8 +871,8 @@ func _act(action: String) -> void:
                 junction_selected = true
                 info.text = "জংশন: " + ("সঠিক গন্তব্য লাইন" if junction_branch == 1 else "বিকল্প লাইন")
                 if is_instance_valid(junction_left_rail) and is_instance_valid(junction_right_rail):
-                    junction_left_rail.rotation_degrees.y = -18.0 if junction_branch == 1 else 0.0
-                    junction_right_rail.rotation_degrees.y = 0.0 if junction_branch == 1 else 18.0
+                    junction_left_rail.rotation_degrees.y = 0.0 if junction_branch == 1 else -18.0
+                    junction_right_rail.rotation_degrees.y = 18.0 if junction_branch == 1 else 0.0
             else:
                 info.text = "জংশনের কাছে এলে লাইন পরিবর্তন করুন (৬২০–৭২০ মিটার)"
             refresh_stage = false
