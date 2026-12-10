@@ -40,6 +40,8 @@ var junction_selected := false
 var drive_signal_lamp: MeshInstance3D
 var weather_mode := 0
 var junction_node: Node3D
+var junction_left_rail: MeshInstance3D
+var junction_right_rail: MeshInstance3D
 var engine_audio: AudioStreamPlayer
 var engine_phase := 0.0
 var horn_time := 0.0
@@ -303,10 +305,10 @@ func _junction() -> void:
     _box(junction_node, Vector3(0, -0.04, 0), Vector3(3.3, 0.12, 10), Color(0.28, 0.26, 0.22))
     _box(junction_node, Vector3(-1.3, 0.12, -2), Vector3(0.12, 0.16, 8), Color(0.65, 0.68, 0.7))
     _box(junction_node, Vector3(1.3, 0.12, -2), Vector3(0.12, 0.16, 8), Color(0.65, 0.68, 0.7))
-    var left_branch := _box(junction_node, Vector3(-0.8, 0.14, -4.8), Vector3(0.13, 0.16, 5.5), Color(0.3, 0.85, 0.35), 0.75)
-    left_branch.rotation_degrees.y = -18.0
-    var right_branch := _box(junction_node, Vector3(0.8, 0.14, -4.8), Vector3(0.13, 0.16, 5.5), Color(0.75, 0.75, 0.75), 0.75)
-    right_branch.rotation_degrees.y = 18.0
+    junction_left_rail = _box(junction_node, Vector3(-0.8, 0.14, -4.8), Vector3(0.13, 0.16, 5.5), Color(0.3, 0.85, 0.35), 0.75)
+    junction_left_rail.rotation_degrees.y = -18.0
+    junction_right_rail = _box(junction_node, Vector3(0.8, 0.14, -4.8), Vector3(0.13, 0.16, 5.5), Color(0.75, 0.75, 0.75), 0.75)
+    junction_right_rail.rotation_degrees.y = 18.0
     _label3d("JUNCTION • SELECT ROUTE", Vector3(0, 2.7, -2), 22)
     moving_nodes.append(junction_node)
 
@@ -859,11 +861,15 @@ func _act(action: String) -> void:
             throttle_notch = mini(throttle_notch, gear_notch)
             refresh_stage = false
         "switch":
-            junction_branch = 1 - junction_branch
-            junction_selected = true
-            info.text = "জংশন: " + ("সঠিক গন্তব্য লাইন" if junction_branch == 1 else "বিকল্প লাইন")
-            if is_instance_valid(junction_node):
-                junction_node.rotation_degrees.y = 0.0 if junction_branch == 1 else 8.0
+            if distance_m >= 620.0 and distance_m < 720.0:
+                junction_branch = 1 - junction_branch
+                junction_selected = true
+                info.text = "জংশন: " + ("সঠিক গন্তব্য লাইন" if junction_branch == 1 else "বিকল্প লাইন")
+                if is_instance_valid(junction_left_rail) and is_instance_valid(junction_right_rail):
+                    junction_left_rail.rotation_degrees.y = -18.0 if junction_branch == 1 else 0.0
+                    junction_right_rail.rotation_degrees.y = 0.0 if junction_branch == 1 else 18.0
+            else:
+                info.text = "জংশনের কাছে এলে লাইন পরিবর্তন করুন (৬২০–৭২০ মিটার)"
             refresh_stage = false
         "signal_request":
             if stage == "drive" and signal_red and speed <= 1.0:
@@ -924,6 +930,7 @@ func _act(action: String) -> void:
             brake_level = 0.0
             emergency_brake = false
             junction_branch = 0
+            junction_selected = false
         "drive":
             if green_signal and doors_closed:
                 stage = "drive"
