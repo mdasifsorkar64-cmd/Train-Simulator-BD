@@ -7,12 +7,12 @@ This branch is a development build. No Android APK has been exported from this b
 - 3D procedural Bangladesh-inspired landscape, railway track, locomotive, coaches, freight wagon, platform, passengers, signal and level crossing.
 - Acceleration and coasting based on throttle notches, gear-based speed caps, consist-mass effect, stepped service brake, brake release and emergency brake.
 - Curved track sections, camera curve-following, moving scenery, animated wheels and a selectable junction branch with a wrong-route fail state.
-- A visible in-world red/green signal that changes with the 450 m stop-and-request-to-proceed rule; passing it while moving causes failure.
-- A moving level-crossing barrier timed to the prototype travel scale, and an interactive junction switch window (620–720 m); failing to select the correct branch causes failure.
+- A visible in-world red/green signal: it turns red at 400 m, the signal post is placed at the 450 m travel marker, and the train must stop before proceeding; passing the 500 m fail boundary while still moving causes failure.
+- A moving level-crossing barrier closes during the 240–360 m crossing window; the junction switch is available from 620–720 m and the selected route must be the destination branch.
 - Destination stop requirement and completion/retry flow.
 - Clear, fog, rain and storm modes; storm lightning flash and weather-dependent speed limits.
 - Offline generated engine, rolling-tone, horn and station chime audio.
-- Landscape mobile orientation, keep-screen-awake setting and a two-row touch-control grid.
+- Landscape mobile orientation, keep-screen-awake setting, enlarged HUD/touch controls, and scenery-position restoration when pausing and resuming.
 - Local JSON timetable data loaded at runtime from the project; no runtime API or internet connection is used.
 
 ## Official timetable data included
@@ -31,4 +31,4 @@ This is not the complete railway timetable. The current playable selection expos
 
 ## Validation state
 
-The Godot 4.4.1 headless validation workflow checks timetable JSON, imports/parses the project, and launches it headlessly. Gameplay code commit `3f6ef0f5e6cf20f8e45536f14472543dda9ca4a8` completed all three checks successfully. The current documentation-only head does not change runtime code. Android device rendering, touch, audio and performance tests have not been completed. This workflow does not export an APK.
+The Godot 4.4.1 headless validation workflow checks timetable JSON, imports/parses the project, and launches it headlessly. Commit `07d8be8e1f1fb3ee2b91e4abd55a0d8e14b42d37` completed all three checks successfully. The latest trackside-distance and pause/resume restoration changes are being revalidated. Android device rendering, touch, audio and performance tests have not been completed. This workflow does not export an APK.
