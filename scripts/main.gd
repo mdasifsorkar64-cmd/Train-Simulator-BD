@@ -23,7 +23,9 @@ var signal_passed := false
 var game_message := ""
 var last_hud_update := 0.0
 const SIGNAL_DISTANCE := 450.0
+const SIGNAL_FAIL_DISTANCE := 600.0
 const DESTINATION_DISTANCE := 1000.0
+const SPEED_LIMIT := 60.0
 
 func _process(delta: float) -> void:
     if stage != "drive":
@@ -37,7 +39,7 @@ func _process(delta: float) -> void:
                     item.position.z -= 78.0
     if distance_m >= SIGNAL_DISTANCE and not signal_passed:
         signal_red = true
-    if distance_m > SIGNAL_DISTANCE + 70.0 and signal_red and speed > 1.0:
+    if distance_m > SIGNAL_FAIL_DISTANCE and signal_red and speed > 1.0:
         _end_run("লাল সিগন্যাল অমান্য করেছেন! যাত্রা ব্যর্থ।")
         return
     if distance_m >= DESTINATION_DISTANCE:
@@ -53,7 +55,9 @@ func _process(delta: float) -> void:
         last_hud_update = 0.0
         if is_instance_valid(info):
             var sig := "লাল" if signal_red and not signal_passed else "সবুজ"
-            info.text = "গতি %d km/h  •  দূরত্ব %d / 1000 m  •  সিগন্যাল %s" % [int(speed), int(distance_m), sig]
+            var warning := " • সামনে সিগন্যাল" if distance_m >= 320.0 and not signal_passed else ""
+            var destination_hint := " • গন্তব্য কাছে, গতি কমান" if distance_m >= 850.0 else ""
+            info.text = "গতি %d/%d km/h • %d/1000 m • সিগন্যাল %s%s%s" % [int(speed), int(SPEED_LIMIT), int(distance_m), sig, warning, destination_hint]
 
 func _end_run(message: String) -> void:
     speed = 0.0
@@ -427,6 +431,7 @@ func _label3d(value: String, pos: Vector3, font_size: int) -> void:
     world_root.add_child(label)
 
 func _act(action: String) -> void:
+    var refresh_stage := true
     match action:
         "start": stage = "route"
         "route1", "route2", "route3":
@@ -465,9 +470,14 @@ func _act(action: String) -> void:
                 if signal_red and not signal_passed and distance_m >= SIGNAL_DISTANCE:
                     info.text = "লাল সিগন্যাল! আগে থামুন।"
                 else:
-                    speed = minf(speed + 5.0, 80.0)
-        "brake": speed = maxf(speed - 12.0, 0.0)
-        "horn": info.text = "হর্ন বাজানো হলো!"
+                    speed = minf(speed + 5.0, SPEED_LIMIT)
+            refresh_stage = false
+        "brake":
+            speed = maxf(speed - 12.0, 0.0)
+            refresh_stage = false
+        "horn":
+            info.text = "হর্ন বাজানো হলো!"
+            refresh_stage = false
         "signal_request":
             if stage == "drive" and signal_red and speed <= 1.0:
                 signal_red = false
@@ -477,6 +487,7 @@ func _act(action: String) -> void:
                 info.text = "সামনের সিগন্যাল এখনো সবুজ"
             else:
                 info.text = "সিগন্যালের আগে ট্রেন সম্পূর্ণ থামান"
+            refresh_stage = false
         "pause": stage = "paused"
         "resume": stage = "drive"
         "home": stage = "logo"
@@ -508,4 +519,5 @@ func _act(action: String) -> void:
                 distance_m = 0.0
                 signal_red = false
                 signal_passed = false
-    _show_stage()
+    if refresh_stage:
+        _show_stage()
