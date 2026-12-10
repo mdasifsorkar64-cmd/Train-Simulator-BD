@@ -6,8 +6,8 @@ var hud: CanvasLayer
 var info: Label
 var controls: GridContainer
 var stage := "logo"
-var route_name := "ডেমো রুট ১"
-var train_name := "ডেমো ডিজেল লোকোমোটিভ"
+var route_name := "সিরাজগঞ্জ বাজার → ঢাকা"
+var train_name := "সিরাজগঞ্জ এক্সপ্রেস ৭৭৫/৭৭৬"
 var coach_count := 5
 var speed := 0.0
 var distance_m := 0.0
@@ -242,6 +242,10 @@ func _junction() -> void:
     _box(junction_node, Vector3(0, -0.04, 0), Vector3(3.3, 0.12, 10), Color(0.28, 0.26, 0.22))
     _box(junction_node, Vector3(-1.3, 0.12, -2), Vector3(0.12, 0.16, 8), Color(0.65, 0.68, 0.7))
     _box(junction_node, Vector3(1.3, 0.12, -2), Vector3(0.12, 0.16, 8), Color(0.65, 0.68, 0.7))
+    var left_branch := _box(junction_node, Vector3(-0.8, 0.14, -4.8), Vector3(0.13, 0.16, 5.5), Color(0.3, 0.85, 0.35), 0.75)
+    left_branch.rotation_degrees.y = -18.0
+    var right_branch := _box(junction_node, Vector3(0.8, 0.14, -4.8), Vector3(0.13, 0.16, 5.5), Color(0.75, 0.75, 0.75), 0.75)
+    right_branch.rotation_degrees.y = 18.0
     _label3d("JUNCTION • SELECT ROUTE", Vector3(0, 2.7, -2), 22)
 
 func _build_hud() -> void:
@@ -323,10 +327,13 @@ func _show_stage() -> void:
             cam.position = Vector3(11, 7, 13)
             cam.look_at(Vector3(0, 1, 0))
             info.text = "রুট: %s — ট্রেন নির্বাচন করুন" % route_name
-            _button("৭৭৫/৭৭৬ সিরাজগঞ্জ এক্সপ্রেস", "sirajganj")
-            _button("৭০৫/৭০৬ একতা এক্সপ্রেস", "ekota")
-            _button("৭৫৯/৭৬০ পদ্মা এক্সপ্রেস", "padma")
-            _button("৭৬৯/৭৭০ ধূমকেতু এক্সপ্রেস", "dhumketu")
+            if route_name == "সিরাজগঞ্জ বাজার → ঢাকা":
+                _button("৭৭৫/৭৭৬ সিরাজগঞ্জ এক্সপ্রেস", "sirajganj")
+            elif route_name == "ঢাকা → পঞ্চগড়":
+                _button("৭০৫/৭০৬ একতা এক্সপ্রেস", "ekota")
+            else:
+                _button("৭৫৯/৭৬০ পদ্মা এক্সপ্রেস", "padma")
+                _button("৭৬৯/৭৭০ ধূমকেতু এক্সপ্রেস", "dhumketu")
             _button("ডেমো মালবাহী", "freight")
             _button("←", "back")
         "coaches":
@@ -410,7 +417,7 @@ func _show_stage() -> void:
             _locomotive(Vector3(0, 0, -3), true)
             cam.position = Vector3(9, 6, 12)
             cam.look_at(Vector3(0, 1, 0))
-            info.text = "অভিনন্দন! ডেমো যাত্রা সম্পন্ন"
+            info.text = "অভিনন্দন! %s যাত্রা সম্পন্ন" % route_name
             _button("পরের লেভেল", "next")
             _button("আবার খেলুন", "restart")
 
@@ -556,9 +563,9 @@ func _level_crossing() -> void:
     world_root.add_child(crossing)
     _box(crossing, Vector3(0, 0.08, 0), Vector3(16, 0.16, 4.2), Color(0.12, 0.13, 0.14))
     for x in [-2.6, 2.6]:
-        var post := _box(crossing, Vector3(x, 1.1, 0), Vector3(0.24, 2.2, 0.24), Color(0.8, 0.12, 0.08))
+        _box(crossing, Vector3(x, 1.1, 0), Vector3(0.24, 2.2, 0.24), Color(0.8, 0.12, 0.08))
         var gate := _box(crossing, Vector3(x, 2.05, 0), Vector3(0.16, 0.14, 4.8), Color(0.92, 0.86, 0.72))
-        gate.rotation_degrees.z = 0.0
+        gate.rotation_degrees.z = -72.0 if x < 0.0 else 72.0
         crossing_gates.append(gate)
         _sphere(crossing, Vector3(x, 2.45, -0.35), 0.2, Color(1.0, 0.04, 0.02), true)
         _sphere(crossing, Vector3(x, 2.45, 0.35), 0.2, Color(1.0, 0.04, 0.02), true)
