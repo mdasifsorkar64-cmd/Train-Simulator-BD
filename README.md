@@ -9,8 +9,8 @@ A mobile-first, offline 3D Bangladesh Railway simulator prototype built with God
 ## Current prototype systems
 
 - Procedural 3D railway, locomotive, coaches, freight wagon, station, passengers, signals and level crossing.
-- Throttle notches, gear speed caps, consist-mass effect, service/emergency braking and horn.
-- Curved track sections, moving scenery, wheel rotation, junction route choice, signal stop, destination stop, cab gauges and front/rear camera toggle.
+- Throttle increase/reduction, gear speed caps, consist-mass effect, service/emergency braking and horn.
+- Curved track sections, moving scenery, wheel rotation, junction route choice, signal stop, destination stop, passenger coaches with visible couplers, freight wagons with cargo loading, cab gauges and front/rear camera toggle.
 - Clear/fog/rain/storm weather, day/night lighting, synthesized engine/rolling/horn/station chime audio.
 - Local timetable data and no runtime API/server dependency.
 

@@ -5,14 +5,15 @@ This branch is a development build. No Android APK has been exported from this b
 ## Implemented in the current prototype
 
 - 3D procedural Bangladesh-inspired landscape, railway track, locomotive, coaches, freight wagon, platform, passengers, signal and level crossing.
-- Acceleration and coasting based on throttle notches, gear-based speed caps, consist-mass effect, stepped service brake, brake release and emergency brake.
-- Curved track sections, camera curve-following, moving scenery, animated wheels and a selectable junction branch with a wrong-route fail state.
+- Acceleration and coasting based on throttle increase/reduction, gear-based speed caps, consist-mass effect, stepped service brake, brake release and emergency brake.
+- Curved track sections, camera curve-following, moving scenery, animated wheels, visible coach couplers, and a selectable junction branch with a wrong-route fail state.
 - A visible in-world red/green signal: it turns red at 400 m, the signal post is placed at the 450 m travel marker, and the train must stop before proceeding; passing the 500 m fail boundary while still moving causes failure.
 - A moving level-crossing barrier closes during the 240–360 m crossing window; the junction switch is available from 620–720 m and the selected route must be the destination branch.
+- Passenger coach consist and boarding/door-close flow; demo freight consist with cargo wagons and cargo loading/lock flow.
 - Destination stop requirement and completion/retry flow.
 - Clear, fog, rain and storm modes; storm lightning flash and weather-dependent speed limits.
 - Offline generated engine, rolling-tone, horn and station chime audio.
-- Landscape mobile orientation, keep-screen-awake setting, enlarged HUD/touch controls, cab speed/throttle/brake gauges, journey progress bar, front/rear camera toggle, and scenery-position restoration when pausing and resuming.
+- Landscape mobile orientation, keep-screen-awake setting, responsive HUD sizing for phone landscape widths, enlarged touch controls, cab speed/throttle/brake gauges, journey progress bar, front/rear camera toggle, and scenery-position restoration when pausing and resuming.
 - Local JSON timetable data loaded at runtime from the project; no runtime API or internet connection is used.
 
 ## Official timetable data included
@@ -31,4 +32,4 @@ This is not the complete railway timetable. The current playable selection expos
 
 ## Validation state
 
-The Godot 4.4.1 headless validation workflow checks timetable JSON, imports/parses the project, and launches it headlessly. Commit `07d8be8e1f1fb3ee2b91e4abd55a0d8e14b42d37` completed all three checks successfully. The latest trackside-distance, pause/resume restoration, cab gauge and rear-view camera changes are being revalidated. Android device rendering, touch, audio and performance tests have not been completed. This workflow does not export an APK.
+The Godot 4.4.1 headless validation workflow checks timetable JSON, imports/parses the project, and launches it headlessly. Commit `07d8be8e1f1fb3ee2b91e4abd55a0d8e14b42d37` completed all three checks successfully. The latest trackside-distance, pause/resume restoration, responsive HUD, throttle reduction, coach couplers and freight loading changes are being revalidated. Android device rendering, touch, audio and performance tests have not been completed. This workflow does not export an APK.

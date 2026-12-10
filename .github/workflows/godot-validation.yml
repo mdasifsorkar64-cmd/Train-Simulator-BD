@@ -57,13 +57,37 @@ jobs:
                       quit(1)
                       return
                   seen[number] = true
-              var playable_train_numbers := ["775", "705", "759", "769", "701", "709", "814"]
+              var playable_train_numbers := ["775", "776", "705", "706", "759", "760", "769", "770", "701", "709", "814"]
               for required_number in playable_train_numbers:
                   if not seen.has(required_number):
                       push_error("Playable route train number missing from timetable: " + required_number)
                       quit(1)
                       return
-              print("Validated ", services.size(), " railway timetable service records and all playable route train numbers")
+              var expected_routes := {
+                  "775": ["সিরাজগঞ্জ বাজার", "ঢাকা"],
+                  "776": ["ঢাকা", "সিরাজগঞ্জ বাজার"],
+                  "705": ["ঢাকা", "পঞ্চগড়"],
+                  "706": ["পঞ্চগড়", "ঢাকা"],
+                  "759": ["ঢাকা", "রাজশাহী"],
+                  "760": ["রাজশাহী", "ঢাকা"],
+                  "769": ["ঢাকা", "রাজশাহী"],
+                  "770": ["রাজশাহী", "ঢাকা"],
+                  "701": ["চট্টগ্রাম", "ঢাকা"],
+                  "709": ["ঢাকা", "সিলেট"],
+                  "814": ["ঢাকা", "কক্সবাজার"]
+              }
+              for train_no in expected_routes.keys():
+                  var found_route := false
+                  var endpoints: Array = expected_routes[train_no]
+                  for item in services:
+                      if str(item["train_no"]) == str(train_no) and str(item["origin"]) == endpoints[0] and str(item["destination"]) == endpoints[1]:
+                          found_route = true
+                          break
+                  if not found_route:
+                      push_error("Verified endpoint mismatch for train " + str(train_no))
+                      quit(1)
+                      return
+              print("Validated ", services.size(), " railway timetable records and all selected route endpoints")
               quit(0)
           GDSCRIPT
           godot --headless --path . --script /tmp/validate_timetable.gd
