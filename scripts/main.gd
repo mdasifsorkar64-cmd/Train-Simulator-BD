@@ -353,11 +353,15 @@ func _show_stage() -> void:
             elif stage == "paused":
                 _button("▶ চালু রাখুন", "resume")
                 _button("দিন/রাত", "toggle_night")
+                _button("আবহাওয়া", "weather")
                 _button("কুয়াশা", "toggle_fog")
                 _button("মূল মেনু", "home")
             else:
+                _button("গিয়ার −", "gear_down")
+                _button("গিয়ার +", "gear_up")
                 _button("গতি +", "throttle")
                 _button("ব্রেক", "brake")
+                _button("লাইন বদল", "switch")
                 _button("হর্ন", "horn")
                 _button("সিগন্যাল", "signal_request")
                 _button("Ⅱ বিরতি", "pause")
@@ -670,6 +674,12 @@ func _act(action: String) -> void:
             fog_mode = not fog_mode
             _apply_environment_mode()
             refresh_stage = false
+        "weather":
+            weather_mode = (weather_mode + 1) % 3
+            fog_mode = weather_mode != 0
+            _apply_environment_mode()
+            info.text = ["পরিষ্কার আবহাওয়া", "কুয়াশা", "বৃষ্টি"][weather_mode]
+            refresh_stage = false
         "home": stage = "logo"
         "back":
             if stage == "train": stage = "route"
@@ -697,6 +707,10 @@ func _act(action: String) -> void:
                 stage = "drive"
                 speed = 0.0
                 distance_m = 0.0
+                throttle_notch = 0
+                gear_notch = 1
+                brake_level = 0.0
+                junction_branch = 0
                 signal_red = false
                 signal_passed = false
     if refresh_stage:
