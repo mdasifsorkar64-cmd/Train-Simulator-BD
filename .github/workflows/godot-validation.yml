@@ -22,20 +22,47 @@ jobs:
           lfs: true
       - name: Validate offline railway timetable data
         run: |
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          path = Path("data/bangladesh_railway_services.json")
-          data = json.loads(path.read_text(encoding="utf-8"))
-          services = data["services"]
-          assert len(services) >= 80, "Expected the selected Eastern and Western timetable seed records"
-          numbers = [str(item["train_no"]) for item in services]
-          assert len(numbers) == len(set(numbers)), "Duplicate train direction number"
-          required = {"train_no", "name_bn", "origin", "destination", "departure", "arrival"}
-          for item in services:
-              assert required.issubset(item), f"Missing fields in {item}"
-          print(f"Validated {len(services)} official timetable service directions")
-          PY
+          cat > /tmp/validate_timetable.gd <<'GDSCRIPT'
+          extends SceneTree
+
+          func _initialize() -> void:
+              var file := FileAccess.open("res://data/bangladesh_railway_services.json", FileAccess.READ)
+              if file == null:
+                  push_error("Could not open railway timetable JSON")
+                  quit(1)
+                  return
+              var parsed: Variant = JSON.parse_string(file.get_as_text())
+              if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("services"):
+                  push_error("Invalid timetable JSON structure")
+                  quit(1)
+                  return
+              var services: Variant = parsed["services"]
+              if typeof(services) != TYPE_ARRAY or services.size() < 80:
+                  push_error("Expected at least 80 timetable service records")
+                  quit(1)
+                  return
+              var seen := {}
+              var required := ["train_no", "name_bn", "origin", "destination", "departure", "arrival"]
+              for item in services:
+                  if typeof(item) != TYPE_DICTIONARY:
+                      push_error("A timetable record is not an object")
+                      quit(1)
+                      return
+                  for field in required:
+                      if not item.has(field):
+                          push_error("Missing field: " + field)
+                          quit(1)
+                          return
+                  var number := str(item["train_no"])
+                  if seen.has(number):
+                      push_error("Duplicate train direction number: " + number)
+                      quit(1)
+                      return
+                  seen[number] = true
+              print("Validated ", services.size(), " railway timetable service records")
+              quit(0)
+          GDSCRIPT
+          godot --headless --path . --script /tmp/validate_timetable.gd
       - name: Import project and parse scripts
         run: godot --headless --editor --path . --quit
       - name: Launch project headlessly
