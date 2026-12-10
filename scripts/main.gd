@@ -7,6 +7,8 @@ var info: Label
 var controls: GridContainer
 var stage := "logo"
 var route_name := "সিরাজগঞ্জ বাজার → ঢাকা"
+var origin_station := "সিরাজগঞ্জ বাজার"
+var destination_station := "ঢাকা"
 var train_name := "সিরাজগঞ্জ এক্সপ্রেস ৭৭৫/৭৭৬"
 var coach_count := 5
 var speed := 0.0
@@ -519,7 +521,8 @@ func _station() -> void:
     _box(world_root, Vector3(4.2, 3.15, -1), Vector3(4.5, 0.22, 18), Color(0.12, 0.2, 0.25))
     for x in [2.1, 6.3]:
         _box(world_root, Vector3(x, 1.7, -1), Vector3(0.18, 3, 0.18), Color(0.72, 0.74, 0.75))
-    _label3d("বাংলাদেশ রেলওয়ে  •  STATION", Vector3(4.2, 3.65, -1), 34)
+    var station_sign := origin_station if stage == "platform" else destination_station
+    _label3d("বাংলাদেশ রেলওয়ে  •  " + station_sign, Vector3(4.2, 3.65, -1), 34)
 
 func _person(pos: Vector3, idx: int) -> void:
     _cylinder(world_root, pos + Vector3(0, 0.72, 0), 0.2, 1.15, Color(0.15 + float(idx) * 0.06, 0.28, 0.65))
@@ -684,14 +687,20 @@ func _act(action: String) -> void:
         "start": stage = "route"
         "route1":
             route_name = "সিরাজগঞ্জ বাজার → ঢাকা"
+            origin_station = "সিরাজগঞ্জ বাজার"
+            destination_station = "ঢাকা"
             train_name = "সিরাজগঞ্জ এক্সপ্রেস ৭৭৫/৭৭৬"
             stage = "train"
         "route2":
             route_name = "ঢাকা → পঞ্চগড়"
+            origin_station = "ঢাকা"
+            destination_station = "পঞ্চগড়"
             train_name = "একতা এক্সপ্রেস ৭০৫/৭০৬"
             stage = "train"
         "route3":
             route_name = "ঢাকা → রাজশাহী"
+            origin_station = "ঢাকা"
+            destination_station = "রাজশাহী"
             train_name = "পদ্মা এক্সপ্রেস ৭৫৯/৭৬০"
             stage = "train"
         "sirajganj":
