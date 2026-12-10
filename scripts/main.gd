@@ -119,7 +119,7 @@ func _ready() -> void:
     _show_stage()
 
 func _load_railway_services() -> void:
-    var file := FileAccess.open("res://data/bangladesh_railway_western_services.json", FileAccess.READ)
+    var file := FileAccess.open("res://data/bangladesh_railway_services.json", FileAccess.READ)
     if file == null:
         push_warning("Railway service data file could not be opened.")
         return
