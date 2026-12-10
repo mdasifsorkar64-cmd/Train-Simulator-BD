@@ -298,7 +298,7 @@ func _weather_visuals() -> void:
 
 func _junction() -> void:
     junction_node = Node3D.new()
-    junction_node.position = Vector3(0, 0, -155)
+    junction_node.position = Vector3(0, 0, -43.2)
     world_root.add_child(junction_node)
     _box(junction_node, Vector3(0, -0.04, 0), Vector3(3.3, 0.12, 10), Color(0.28, 0.26, 0.22))
     _box(junction_node, Vector3(-1.3, 0.12, -2), Vector3(0.12, 0.16, 8), Color(0.65, 0.68, 0.7))
@@ -652,20 +652,24 @@ func _other_train() -> void:
     moving_nodes.append(passing_train)
 
 func _build_drive_signal() -> void:
-    _box(world_root, Vector3(3.0, 1.7, -34.0), Vector3(0.18, 3.4, 0.18), Color(0.16, 0.17, 0.18))
-    _box(world_root, Vector3(3.0, 3.45, -34.0), Vector3(0.82, 1.3, 0.5), Color(0.04, 0.05, 0.06))
+    var signal_root := Node3D.new()
+    signal_root.position = Vector3(0, 0, -27.0)
+    world_root.add_child(signal_root)
+    _box(signal_root, Vector3(3.0, 1.7, 0), Vector3(0.18, 3.4, 0.18), Color(0.16, 0.17, 0.18))
+    _box(signal_root, Vector3(3.0, 3.45, 0), Vector3(0.82, 1.3, 0.5), Color(0.04, 0.05, 0.06))
     drive_signal_lamp = MeshInstance3D.new()
     var lamp_mesh := SphereMesh.new()
     lamp_mesh.radius = 0.23
     lamp_mesh.height = 0.46
     drive_signal_lamp.mesh = lamp_mesh
-    drive_signal_lamp.position = Vector3(3.0, 3.75, -33.7)
+    drive_signal_lamp.position = Vector3(3.0, 3.75, 0.3)
     var lamp_material := StandardMaterial3D.new()
     lamp_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     lamp_material.emission_enabled = true
     lamp_material.emission_energy_multiplier = 1.8
     drive_signal_lamp.material_override = lamp_material
-    world_root.add_child(drive_signal_lamp)
+    signal_root.add_child(drive_signal_lamp)
+    moving_nodes.append(signal_root)
     _update_drive_signal()
 
 func _update_drive_signal() -> void:
@@ -682,7 +686,7 @@ func _update_drive_signal() -> void:
 func _level_crossing() -> void:
     crossing_gates.clear()
     var crossing := Node3D.new()
-    crossing.position = Vector3(0, 0, -110)
+    crossing.position = Vector3(0, 0, -18)
     world_root.add_child(crossing)
     _box(crossing, Vector3(0, 0.08, 0), Vector3(16, 0.16, 4.2), Color(0.12, 0.13, 0.14))
     for x in [-2.6, 2.6]:
