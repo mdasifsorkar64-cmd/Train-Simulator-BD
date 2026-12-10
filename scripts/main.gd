@@ -27,6 +27,7 @@ var sun_light: DirectionalLight3D
 var sky_material: ProceduralSkyMaterial
 var night_mode := false
 var fog_mode := false
+var crossing_gates: Array[MeshInstance3D] = []
 const SIGNAL_DISTANCE := 450.0
 const SIGNAL_FAIL_DISTANCE := 600.0
 const DESTINATION_DISTANCE := 1000.0
@@ -39,9 +40,13 @@ func _process(delta: float) -> void:
         distance_m += speed * delta * 0.55
         for item in moving_nodes:
             if is_instance_valid(item):
-                item.position.z += speed * delta * 0.65
+                item.position.z += speed * delta * 0.06
                 if item.position.z > 16.0:
                     item.position.z -= 78.0
+    if distance_m >= 300.0:
+        for gate in crossing_gates:
+            if is_instance_valid(gate):
+                gate.rotation_degrees.z = -72.0 if gate.position.x < 0.0 else 72.0
     if distance_m >= SIGNAL_DISTANCE and not signal_passed:
         signal_red = true
     if distance_m > SIGNAL_FAIL_DISTANCE and signal_red and speed > 1.0:
@@ -377,6 +382,7 @@ func _signal() -> void:
 func _driving_scene() -> void:
     _landscape()
     _track()
+    _level_crossing()
     for i in range(12):
         _tree(Vector3(float((i % 2) * 17 - 8), 0, float(-12 - i * 6)))
     # Driver cab framing around the forward windshield view.
@@ -388,6 +394,24 @@ func _driving_scene() -> void:
     for x in [-2.3, -0.8, 0.8, 2.3]:
         _cylinder(world_root, Vector3(x, 1.85, 3.65), 0.22, 0.12, Color(0.1, 0.75, 0.65), true)
     var signal_text := "RED" if signal_red and not signal_passed else "GREEN"\n    _label3d("SPEED  %03d km/h     SIGNAL  %s" % [int(speed), signal_text], Vector3(0, 2.35, 3.35), 28)
+
+func _level_crossing() -> void:
+    crossing_gates.clear()
+    var crossing := Node3D.new()
+    crossing.position = Vector3(0, 0, -30)
+    world_root.add_child(crossing)
+    _box(crossing, Vector3(0, 0.08, 0), Vector3(16, 0.16, 4.2), Color(0.12, 0.13, 0.14))
+    for x in [-2.6, 2.6]:
+        var post := _box(crossing, Vector3(x, 1.1, 0), Vector3(0.24, 2.2, 0.24), Color(0.8, 0.12, 0.08))
+        var gate := _box(crossing, Vector3(x, 2.05, 0), Vector3(0.16, 0.14, 4.8), Color(0.92, 0.86, 0.72))
+        gate.rotation_degrees.z = 0.0
+        crossing_gates.append(gate)
+        _sphere(crossing, Vector3(x, 2.45, -0.35), 0.2, Color(1.0, 0.04, 0.02), true)
+        _sphere(crossing, Vector3(x, 2.45, 0.35), 0.2, Color(1.0, 0.04, 0.02), true)
+    _box(crossing, Vector3(-6.0, 0.65, 2.6), Vector3(2.0, 1.1, 1.2), Color(0.15, 0.32, 0.78))
+    _box(crossing, Vector3(6.0, 0.65, -2.6), Vector3(2.0, 1.1, 1.2), Color(0.72, 0.2, 0.08))
+    _label3d("LEVEL CROSSING", Vector3(0, 3.0, -1.8), 22)
+    moving_nodes.append(crossing)
 
 func _tree(pos: Vector3) -> void:
     var tree_root := Node3D.new()
