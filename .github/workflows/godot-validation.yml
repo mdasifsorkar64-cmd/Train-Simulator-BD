@@ -18,6 +18,22 @@ jobs:
         uses: actions/checkout@v4
         with:
           lfs: true
+      - name: Validate offline railway timetable data
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("data/bangladesh_railway_services.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          services = data["services"]
+          assert len(services) >= 80, "Expected the selected Eastern and Western timetable seed records"
+          numbers = [str(item["train_no"]) for item in services]
+          assert len(numbers) == len(set(numbers)), "Duplicate train direction number"
+          required = {"train_no", "name_bn", "origin", "destination", "departure", "arrival"}
+          for item in services:
+              assert required.issubset(item), f"Missing fields in {item}"
+          print(f"Validated {len(services)} official timetable service directions")
+          PY
       - name: Import project and parse scripts
         run: godot --headless --editor --path . --quit
       - name: Launch project headlessly
