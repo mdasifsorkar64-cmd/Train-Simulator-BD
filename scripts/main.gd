@@ -697,8 +697,6 @@ func _restore_drive_world() -> void:
             item.position.z += progress_offset
             while item.position.z > 16.0:
                 item.position.z -= 78.0
-            while item.position.z < -62.0:
-                item.position.z += 78.0
     for item in special_nodes:
         if is_instance_valid(item):
             item.position.z += progress_offset
