@@ -46,8 +46,9 @@ func _process(delta: float) -> void:
     _process_audio(delta)
     if stage != "drive":
         return
+    var gear_cap := float(gear_notch) * 16.0
     var acceleration := float(throttle_notch) * 0.42 - 0.05 - brake_level * 1.4
-    speed = clampf(speed + acceleration * delta * 3.6, 0.0, _current_speed_limit())
+    speed = clampf(speed + acceleration * delta * 3.6, 0.0, minf(_current_speed_limit(), gear_cap))
     if speed > 0.0:
         distance_m += speed * delta * 0.27778
         for item in moving_nodes:
@@ -283,9 +284,9 @@ func _show_stage() -> void:
             cam.position = Vector3(12, 9, 14)
             cam.look_at(Vector3(0, 0, 0))
             info.text = "3D রেলপথের ডেমো রুট নির্বাচন করুন"
-            _button("রুট ১", "route1")
-            _button("রুট ২", "route2")
-            _button("রুট ৩", "route3")
+            _button("সিরাজগঞ্জ বাজার–ঢাকা", "route1")
+            _button("ঢাকা–পঞ্চগড়", "route2")
+            _button("ঢাকা–রাজশাহী", "route3")
             _button("←", "home")
         "train":
             _landscape()
@@ -296,9 +297,11 @@ func _show_stage() -> void:
             cam.position = Vector3(11, 7, 13)
             cam.look_at(Vector3(0, 1, 0))
             info.text = "রুট: %s — ট্রেন নির্বাচন করুন" % route_name
-            _button("ডিজেল লোকোমোটিভ", "diesel")
-            _button("যাত্রীবাহী", "passenger")
-            _button("মালবাহী", "freight")
+            _button("৭৭৫/৭৭৬ সিরাজগঞ্জ এক্সপ্রেস", "sirajganj")
+            _button("৭০৫/৭০৬ একতা এক্সপ্রেস", "ekota")
+            _button("৭৫৯/৭৬০ পদ্মা এক্সপ্রেস", "padma")
+            _button("৭৬৯/৭৭০ ধূমকেতু এক্সপ্রেস", "dhumketu")
+            _button("ডেমো মালবাহী", "freight")
             _button("←", "back")
         "coaches":
             _landscape()
@@ -610,15 +613,31 @@ func _act(action: String) -> void:
     var refresh_stage := true
     match action:
         "start": stage = "route"
-        "route1", "route2", "route3":
-            route_name = "ডেমো রুট " + action.substr(5, 1)
+        "route1":
+            route_name = "সিরাজগঞ্জ বাজার → ঢাকা"
+            train_name = "সিরাজগঞ্জ এক্সপ্রেস ৭৭৫/৭৭৬"
             stage = "train"
-        "diesel":
-            train_name = "ডেমো ডিজেল লোকোমোটিভ"
+        "route2":
+            route_name = "ঢাকা → পঞ্চগড়"
+            train_name = "একতা এক্সপ্রেস ৭০৫/৭০৬"
+            stage = "train"
+        "route3":
+            route_name = "ঢাকা → রাজশাহী"
+            train_name = "পদ্মা এক্সপ্রেস ৭৫৯/৭৬০"
+            stage = "train"
+        "sirajganj":
+            train_name = "সিরাজগঞ্জ এক্সপ্রেস ৭৭৫/৭৭৬"
             stage = "coaches"
-        "passenger":
-            train_name = "ডেমো যাত্রীবাহী ট্রেন"
+        "ekota":
+            train_name = "একতা এক্সপ্রেস ৭০৫/৭০৬"
             stage = "coaches"
+        "padma":
+            train_name = "পদ্মা এক্সপ্রেস ৭৫৯/৭৬০"
+            stage = "coaches"
+        "dhumketu":
+            train_name = "ধূমকেতু এক্সপ্রেস ৭৬৯/৭৭০"
+            stage = "coaches"
+
         "freight":
             train_name = "ডেমো মালবাহী ট্রেন"
             stage = "coaches"
