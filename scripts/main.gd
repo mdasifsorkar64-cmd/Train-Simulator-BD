@@ -522,7 +522,7 @@ func _signal() -> void:
 
 func _driving_scene() -> void:
     _landscape()
-    _track()
+    _curve_track()
     _parallel_track()
     _junction()
     _other_train()
@@ -540,6 +540,21 @@ func _driving_scene() -> void:
         _cylinder(world_root, Vector3(x, 1.85, 3.65), 0.22, 0.12, Color(0.1, 0.75, 0.65), true)
     var signal_text := "RED" if signal_red and not signal_passed else "GREEN"
     _label3d("SPEED  %03d km/h     SIGNAL  %s" % [int(speed), signal_text], Vector3(0, 2.35, 3.35), 28)
+
+func _curve_track() -> void:
+    for i in range(38):
+        var z := -72.0 + float(i) * 2.0
+        var bend := sin(float(i) * 0.075) * 2.2
+        var yaw := cos(float(i) * 0.075) * 4.5
+        var bed := _box(world_root, Vector3(bend, -0.06, z), Vector3(3.2, 0.15, 2.1), Color(0.27, 0.25, 0.22))
+        bed.rotation_degrees.y = yaw
+        for rail_side in [-0.72, 0.72]:
+            var rail := _box(world_root, Vector3(bend + rail_side, 0.09, z), Vector3(0.14, 0.18, 2.1), Color(0.62, 0.66, 0.68), 0.75)
+            rail.rotation_degrees.y = yaw
+        var sleeper := _box(world_root, Vector3(bend, 0, z), Vector3(2.25, 0.15, 0.28), Color(0.43, 0.27, 0.15))
+        sleeper.rotation_degrees.y = yaw
+        moving_nodes.append(bed)
+        moving_nodes.append(sleeper)
 
 func _parallel_track() -> void:
     _box(world_root, Vector3(5.0, -0.06, -8), Vector3(3.2, 0.15, 78), Color(0.27, 0.25, 0.22))
