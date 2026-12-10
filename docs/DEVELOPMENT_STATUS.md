@@ -12,7 +12,7 @@ This branch is a development build. No Android APK has been exported from this b
 - Destination stop requirement and completion/retry flow.
 - Clear, fog, rain and storm modes; storm lightning flash and weather-dependent speed limits.
 - Offline generated engine, rolling-tone, horn and station chime audio.
-- Landscape mobile orientation, keep-screen-awake setting, enlarged HUD/touch controls, and scenery-position restoration when pausing and resuming.
+- Landscape mobile orientation, keep-screen-awake setting, enlarged HUD/touch controls, cab speed/throttle/brake gauges, journey progress bar, front/rear camera toggle, and scenery-position restoration when pausing and resuming.
 - Local JSON timetable data loaded at runtime from the project; no runtime API or internet connection is used.
 
 ## Official timetable data included
@@ -31,4 +31,4 @@ This is not the complete railway timetable. The current playable selection expos
 
 ## Validation state
 
-The Godot 4.4.1 headless validation workflow checks timetable JSON, imports/parses the project, and launches it headlessly. Commit `07d8be8e1f1fb3ee2b91e4abd55a0d8e14b42d37` completed all three checks successfully. The latest trackside-distance and pause/resume restoration changes are being revalidated. Android device rendering, touch, audio and performance tests have not been completed. This workflow does not export an APK.
+The Godot 4.4.1 headless validation workflow checks timetable JSON, imports/parses the project, and launches it headlessly. Commit `07d8be8e1f1fb3ee2b91e4abd55a0d8e14b42d37` completed all three checks successfully. The latest trackside-distance, pause/resume restoration, cab gauge and rear-view camera changes are being revalidated. Android device rendering, touch, audio and performance tests have not been completed. This workflow does not export an APK.
