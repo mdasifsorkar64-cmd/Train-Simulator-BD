@@ -497,9 +497,7 @@ func _show_stage() -> void:
         "coaches":
             _landscape()
             _track()
-            _locomotive(Vector3(0, 0, -4), true)
-            for i in range(coach_count):
-                _passenger_coach(Vector3(0, 0, float(i) * 4.5 + 1.0))
+            _build_coach_consist(-4.0)
             cam.position = Vector3(9, 6, 13)
             cam.look_at(Vector3(0, 1, 2))
             info.text = "%s  •  কোচ: %d" % [train_name, coach_count]
@@ -511,9 +509,7 @@ func _show_stage() -> void:
             _landscape()
             _track()
             _station()
-            _locomotive(Vector3(0, 0, -5), true)
-            for i in range(coach_count):
-                _passenger_coach(Vector3(0, 0, float(i) * 4.5 + 1.0))
+            _build_coach_consist(-5.0)
             if not boarded:
                 for i in range(7):
                     _person(Vector3(3.0 + float(i % 2) * 0.7, 0, -7.0 + float(i) * 2.0), i)
@@ -557,7 +553,8 @@ func _show_stage() -> void:
             else:
                 _button("গিয়ার −", "gear_down")
                 _button("গিয়ার +", "gear_up")
-                _button("গতি +", "throttle")
+                _button("থ্রটল +", "throttle")
+                _button("থ্রটল −", "throttle_down")
                 _button("ব্রেক +", "brake")
                 _button("ব্রেক ছাড়ুন", "release_brake")
                 _button("জরুরি ব্রেক", "emergency")
@@ -636,6 +633,20 @@ func _passenger_coach(pos: Vector3) -> void:
             _box(n, Vector3(x, 1.72, z), Vector3(0.06, 0.64, 0.62), Color(0.48, 0.78, 0.86))
         _wheel(n, Vector3(x, 0.5, -1.15))
         _wheel(n, Vector3(x, 0.5, 1.15))
+
+func _build_coach_consist(locomotive_z: float) -> void:
+    _locomotive(Vector3(0, 0, locomotive_z), true)
+    for i in range(coach_count):
+        var coach_z := float(i) * 4.5 + 1.0
+        _passenger_coach(Vector3(0, 0, coach_z))
+        var gap_z: float
+        if i == 0:
+            gap_z = (locomotive_z + 2.7 + coach_z - 2.0) * 0.5
+        else:
+            var previous_rear := float(i - 1) * 4.5 + 3.0
+            var next_front := coach_z - 2.0
+            gap_z = (previous_rear + next_front) * 0.5
+        _box(world_root, Vector3(0, 0.72, gap_z), Vector3(0.58, 0.24, 0.72), Color(0.12, 0.13, 0.14), 0.8)
 
 func _freight_wagon(pos: Vector3) -> void:
     var n := Node3D.new()
@@ -957,6 +968,9 @@ func _act(action: String) -> void:
                 emergency_brake = false
             elif signal_red:
                 info.text = "লাল সিগন্যাল! আগে থামুন।"
+            refresh_stage = false
+        "throttle_down":
+            throttle_notch = maxi(throttle_notch - 1, 0)
             refresh_stage = false
         "brake":
             brake_level = minf(brake_level + 0.2, 1.0)
