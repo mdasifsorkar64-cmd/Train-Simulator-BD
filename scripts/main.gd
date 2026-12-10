@@ -43,6 +43,7 @@ var horn_time := 0.0
 var chime_time := 0.0
 var storm_flash_timer := 0.0
 var storm_flash_light: OmniLight3D
+var railway_services: Array = []
 const SIGNAL_DISTANCE := 450.0
 const SIGNAL_FAIL_DISTANCE := 600.0
 const DESTINATION_DISTANCE := 1000.0
@@ -111,10 +112,45 @@ func _end_run(message: String) -> void:
     _show_stage()
 
 func _ready() -> void:
+    _load_railway_services()
     _build_environment()
     _build_audio()
     _build_hud()
     _show_stage()
+
+func _load_railway_services() -> void:
+    var file := FileAccess.open("res://data/bangladesh_railway_western_services.json", FileAccess.READ)
+    if file == null:
+        push_warning("Railway service data file could not be opened.")
+        return
+    var parsed = JSON.parse_string(file.get_as_text())
+    if parsed is Dictionary and parsed.has("services"):
+        railway_services = parsed["services"]
+
+func _service_record(train_number: String) -> Dictionary:
+    for service in railway_services:
+        if str(service.get("train_no", "")) == train_number:
+            return service
+    return {}
+
+func _choose_route(train_number: String) -> void:
+    var service := _service_record(train_number)
+    if service.is_empty():
+        info.text = "এই রুটের যাচাইকৃত তথ্য পাওয়া যায়নি"
+        return
+    origin_station = str(service.get("origin", ""))
+    destination_station = str(service.get("destination", ""))
+    route_name = origin_station + " → " + destination_station
+    train_name = str(service.get("name_bn", "")) + " " + train_number
+    stage = "train"
+
+func _choose_train(train_number: String) -> void:
+    var service := _service_record(train_number)
+    if service.is_empty():
+        info.text = "এই ট্রেনের যাচাইকৃত তথ্য পাওয়া যায়নি"
+        return
+    train_name = str(service.get("name_bn", "")) + " " + train_number
+    stage = "coaches"
 
 func _build_environment() -> void:
     var env := Environment.new()
