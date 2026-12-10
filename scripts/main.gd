@@ -47,6 +47,7 @@ var engine_phase := 0.0
 var horn_time := 0.0
 var chime_time := 0.0
 var storm_flash_timer := 0.0
+var storm_flash_duration := 0.0
 var storm_flash_light: OmniLight3D
 var railway_services: Array = []
 const SIGNAL_DISTANCE := 450.0
@@ -59,12 +60,16 @@ func _process(delta: float) -> void:
     if stage != "drive":
         return
     if weather_mode == 3 and is_instance_valid(storm_flash_light):
-        storm_flash_timer -= delta
-        if storm_flash_timer <= 0.0:
-            storm_flash_timer = 3.0 + randf() * 5.0
-            storm_flash_light.light_energy = 5.0
-        elif storm_flash_timer < 0.12:
-            storm_flash_light.light_energy = 0.0
+        if storm_flash_duration > 0.0:
+            storm_flash_duration = maxf(0.0, storm_flash_duration - delta)
+            if storm_flash_duration <= 0.0:
+                storm_flash_light.light_energy = 0.0
+        else:
+            storm_flash_timer -= delta
+            if storm_flash_timer <= 0.0:
+                storm_flash_timer = 3.0 + randf() * 5.0
+                storm_flash_duration = 0.12
+                storm_flash_light.light_energy = 5.0
     var gear_cap := float(gear_notch) * 16.0
     var consist_mass := 1.0 + float(coach_count) * 0.12
     if train_name.find("মালবাহী") >= 0:
@@ -117,7 +122,7 @@ func _process(delta: float) -> void:
             var warning := " • সিগন্যালের জন্য ব্রেক করুন" if distance_m >= 150.0 and not signal_passed else ""
             var destination_hint := " • গন্তব্য কাছে, গতি কমান" if distance_m >= 850.0 else ""
             var junction_hint := " • জংশনে লাইন নির্বাচন করুন" if distance_m >= 650.0 and distance_m < 720.0 else ""
-            info.text = "গতি %d/%d km/h • %d/1000 m • সিগন্যাল %s%s%s%s" % [int(speed), int(_current_speed_limit()), int(distance_m), sig, warning, destination_hint, junction_hint]
+            info.text = "গতি %d/%d km/h • %d/1000 m • সিগন্যাল %s%s%s%s\nগিয়ার %d • থ্রটল %d • ব্রেক %d%%" % [int(speed), int(_current_speed_limit()), int(distance_m), sig, warning, destination_hint, junction_hint, gear_notch, throttle_notch, int(brake_level * 100.0)]
 
 func _end_run(message: String) -> void:
     speed = 0.0
@@ -320,17 +325,17 @@ func _build_hud() -> void:
     hud.add_child(root)
     var top := PanelContainer.new()
     top.position = Vector2(14, 12)
-    top.custom_minimum_size = Vector2(560, 104)
+    top.custom_minimum_size = Vector2(650, 118)
     root.add_child(top)
     var v := VBoxContainer.new()
     top.add_child(v)
     var heading := Label.new()
     heading.text = "TRAIN SIMULATOR BD  •  3D"
-    heading.add_theme_font_size_override("font_size", 19)
+    heading.add_theme_font_size_override("font_size", 22)
     v.add_child(heading)
     info = Label.new()
     info.text = "বাংলাদেশ রেলওয়ে সিমুলেটর"
-    info.add_theme_font_size_override("font_size", 16)
+    info.add_theme_font_size_override("font_size", 19)
     info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     v.add_child(info)
     controls = GridContainer.new()
@@ -347,9 +352,9 @@ func _build_hud() -> void:
 func _button(caption: String, action: String) -> void:
     var b := Button.new()
     b.text = caption
-    b.custom_minimum_size = Vector2(0, 54)
+    b.custom_minimum_size = Vector2(0, 58)
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    b.add_theme_font_size_override("font_size", 16)
+    b.add_theme_font_size_override("font_size", 18)
     b.pressed.connect(_act.bind(action))
     controls.add_child(b)
 
