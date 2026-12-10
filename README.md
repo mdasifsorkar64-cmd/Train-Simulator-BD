@@ -1,13 +1,27 @@
 # Train Simulator BD
 
-A 3D Bangladesh railway simulator prototype built with Godot 4.
+A mobile-first, offline 3D Bangladesh Railway simulator prototype built with Godot 4.
 
-Current prototype flow:
-Logo → Route selection → Train selection → Coach setup →
-Passenger boarding → Signal → Driver cab → Driving → Completion.
+## Gameplay flow
 
-This prototype uses demo route and train labels. Verified Bangladesh Railway
-route, station, train and timetable data must be added before claiming
-real-world accuracy.
+3D logo → verified route endpoints → train selection → coach setup → passenger boarding → signal check → first-person driver cab → driving → destination stop / completion.
 
-Offline-first project. No runtime API or server dependency.
+## Current prototype systems
+
+- Procedural 3D railway, locomotive, coaches, freight wagon, station, passengers, signals and level crossing.
+- Throttle notches, gear speed caps, consist-mass effect, service/emergency braking and horn.
+- Curved track sections, moving scenery, wheel rotation, junction route choice and destination stop.
+- Clear/fog/rain/storm weather, day/night lighting, synthesized engine/rolling/horn/station chime audio.
+- Local timetable data and no runtime API/server dependency.
+
+## Railway data
+
+The local seed data contains 84 selected Eastern and Western Zone train-direction records transcribed from Bangladesh Railway intercity timetable No. 54, effective 10 March 2025. It includes service names, train numbers, weekly off-days and endpoint station/time information.
+
+The data does not yet contain every train or verified intermediate station sequence, platform numbers, surveyed route geometry, track gauge transitions or operational speed restrictions. See [data notes](data/README.md).
+
+## Build and validation
+
+A headless Godot validation workflow is configured in GitHub Actions. It does not export an APK. Android packaging will be done only after the project is validated and the owner approves the APK build.
+
+See [development status](docs/DEVELOPMENT_STATUS.md) for implemented systems and known accuracy limits.
