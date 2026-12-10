@@ -31,4 +31,4 @@ This is not the complete railway timetable. The current playable selection expos
 
 ## Validation state
 
-The Godot 4.4.1 headless validation workflow completed successfully on commit `bfb091a4438fc86ab4a807d1d0c47372c88f285e`: timetable JSON validation, project import/script parsing, and headless launch all passed. Subsequent gameplay changes (visible signal and junction-switch enforcement) are being revalidated. This workflow does not export an APK. No Android device rendering, touch, audio, or performance test has been completed yet.
+The Godot 4.4.1 headless validation workflow checks timetable JSON, imports/parses the project, and launches it headlessly. Commit `78282991ed37e8eeb89af5f0e4f73c6e4f6b9fc3` completed all three checks successfully. The current head also includes a small HUD hint wording update that is being revalidated. Android device rendering, touch, audio and performance tests have not been completed. This workflow does not export an APK.
