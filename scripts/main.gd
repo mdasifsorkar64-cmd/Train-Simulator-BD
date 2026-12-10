@@ -22,6 +22,11 @@ var signal_red := false
 var signal_passed := false
 var game_message := ""
 var last_hud_update := 0.0
+var world_environment: WorldEnvironment
+var sun_light: DirectionalLight3D
+var sky_material: ProceduralSkyMaterial
+var night_mode := false
+var fog_mode := false
 const SIGNAL_DISTANCE := 450.0
 const SIGNAL_FAIL_DISTANCE := 600.0
 const DESTINATION_DISTANCE := 1000.0
@@ -74,30 +79,52 @@ func _build_environment() -> void:
     var env := Environment.new()
     env.background_mode = Environment.BG_SKY
     var sky := Sky.new()
-    var sky_mat := ProceduralSkyMaterial.new()
-    sky_mat.sky_top_color = Color(0.10, 0.28, 0.48)
-    sky_mat.sky_horizon_color = Color(0.72, 0.82, 0.88)
-    sky_mat.ground_bottom_color = Color(0.07, 0.14, 0.09)
-    sky_mat.ground_horizon_color = Color(0.35, 0.48, 0.34)
-    sky.sky_material = sky_mat
+    sky_material = ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color(0.10, 0.28, 0.48)
+    sky_material.sky_horizon_color = Color(0.72, 0.82, 0.88)
+    sky_material.ground_bottom_color = Color(0.07, 0.14, 0.09)
+    sky_material.ground_horizon_color = Color(0.35, 0.48, 0.34)
+    sky.sky_material = sky_material
     env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = Color(0.68, 0.78, 0.9)
     env.ambient_light_energy = 0.85
-    var we := WorldEnvironment.new()
-    we.environment = env
-    add_child(we)
-    var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-48, -28, 0)
-    sun.light_energy = 1.25
-    sun.shadow_enabled = true
-    add_child(sun)
+    world_environment = WorldEnvironment.new()
+    world_environment.environment = env
+    add_child(world_environment)
+    sun_light = DirectionalLight3D.new()
+    sun_light.rotation_degrees = Vector3(-48, -28, 0)
+    sun_light.light_energy = 1.25
+    sun_light.shadow_enabled = true
+    add_child(sun_light)
+    _apply_environment_mode()
     cam = Camera3D.new()
     cam.current = true
     cam.fov = 75.0
     add_child(cam)
     world_root = Node3D.new()
     add_child(world_root)
+
+func _apply_environment_mode() -> void:
+    if not is_instance_valid(world_environment) or not is_instance_valid(sun_light):
+        return
+    if night_mode:
+        sun_light.light_energy = 0.12
+        world_environment.environment.ambient_light_color = Color(0.16, 0.2, 0.32)
+        world_environment.environment.ambient_light_energy = 0.45
+        sky_material.sky_top_color = Color(0.008, 0.015, 0.06)
+        sky_material.sky_horizon_color = Color(0.04, 0.07, 0.14)
+        sky_material.ground_horizon_color = Color(0.035, 0.06, 0.045)
+    else:
+        sun_light.light_energy = 1.25
+        world_environment.environment.ambient_light_color = Color(0.68, 0.78, 0.9)
+        world_environment.environment.ambient_light_energy = 0.85
+        sky_material.sky_top_color = Color(0.10, 0.28, 0.48)
+        sky_material.sky_horizon_color = Color(0.72, 0.82, 0.88)
+        sky_material.ground_horizon_color = Color(0.35, 0.48, 0.34)
+    world_environment.environment.fog_enabled = fog_mode
+    world_environment.environment.fog_light_color = Color(0.68, 0.73, 0.78) if not night_mode else Color(0.12, 0.16, 0.23)
+    world_environment.environment.fog_density = 0.025 if fog_mode else 0.0
 
 func _build_hud() -> void:
     hud = CanvasLayer.new()
@@ -228,6 +255,8 @@ func _show_stage() -> void:
                 _button("যাত্রা শুরু", "drive")
             elif stage == "paused":
                 _button("▶ চালু রাখুন", "resume")
+                _button("দিন/রাত", "toggle_night")
+                _button("কুয়াশা", "toggle_fog")
                 _button("মূল মেনু", "home")
             else:
                 _button("গতি +", "throttle")
@@ -490,6 +519,14 @@ func _act(action: String) -> void:
             refresh_stage = false
         "pause": stage = "paused"
         "resume": stage = "drive"
+        "toggle_night":
+            night_mode = not night_mode
+            _apply_environment_mode()
+            refresh_stage = false
+        "toggle_fog":
+            fog_mode = not fog_mode
+            _apply_environment_mode()
+            refresh_stage = false
         "home": stage = "logo"
         "back":
             if stage == "train": stage = "route"
