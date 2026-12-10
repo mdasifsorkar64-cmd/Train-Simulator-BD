@@ -286,7 +286,7 @@ func _build_hud() -> void:
     controls.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
     controls.offset_left = 12
     controls.offset_right = -12
-    controls.offset_top = -132
+    controls.offset_top = -190
     controls.offset_bottom = -12
     controls.add_theme_constant_override("h_separation", 8)
     controls.add_theme_constant_override("v_separation", 6)
@@ -409,7 +409,9 @@ func _show_stage() -> void:
                 _button("গিয়ার −", "gear_down")
                 _button("গিয়ার +", "gear_up")
                 _button("গতি +", "throttle")
-                _button("ব্রেক", "brake")
+                _button("ব্রেক +", "brake")
+                _button("ব্রেক ছাড়ুন", "release_brake")
+                _button("জরুরি ব্রেক", "emergency")
                 _button("লাইন বদল", "switch")
                 _button("হর্ন", "horn")
                 _button("সিগন্যাল", "signal_request")
