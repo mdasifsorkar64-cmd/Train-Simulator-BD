@@ -1,0 +1,137 @@
+name: Godot Project Validation
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Validate offline railway timetable data
+        run: |
+          cat > /tmp/validate_timetable.gd <<'GDSCRIPT'
+          extends SceneTree
+
+          func _initialize() -> void:
+              var file := FileAccess.open("res://data/bangladesh_railway_services.json", FileAccess.READ)
+              if file == null:
+                  push_error("Could not open railway timetable JSON")
+                  quit(1)
+                  return
+              var parsed: Variant = JSON.parse_string(file.get_as_text())
+              if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("services"):
+                  push_error("Invalid timetable JSON structure")
+                  quit(1)
+                  return
+              var services: Variant = parsed["services"]
+              if typeof(services) != TYPE_ARRAY or services.size() < 80:
+                  push_error("Expected at least 80 timetable service records")
+                  quit(1)
+                  return
+              var seen := {}
+              var required := ["train_no", "name_bn", "origin", "destination", "departure", "arrival"]
+              for item in services:
+                  if typeof(item) != TYPE_DICTIONARY:
+                      push_error("A timetable record is not an object")
+                      quit(1)
+                      return
+                  for field in required:
+                      if not item.has(field):
+                          push_error("Missing field: " + field)
+                          quit(1)
+                          return
+                  var number := str(item["train_no"])
+                  if seen.has(number):
+                      push_error("Duplicate train direction number: " + number)
+                      quit(1)
+                      return
+                  seen[number] = true
+              var playable_train_numbers := ["775", "776", "705", "706", "759", "760", "769", "770", "701", "709", "814"]
+              for required_number in playable_train_numbers:
+                  if not seen.has(required_number):
+                      push_error("Playable route train number missing from timetable: " + required_number)
+                      quit(1)
+                      return
+              var expected_routes := {
+                  "775": ["সিরাজগঞ্জ বাজার", "ঢাকা"],
+                  "776": ["ঢাকা", "সিরাজগঞ্জ বাজার"],
+                  "705": ["ঢাকা", "পঞ্চগড়"],
+                  "706": ["পঞ্চগড়", "ঢাকা"],
+                  "759": ["ঢাকা", "রাজশাহী"],
+                  "760": ["রাজশাহী", "ঢাকা"],
+                  "769": ["ঢাকা", "রাজশাহী"],
+                  "770": ["রাজশাহী", "ঢাকা"],
+                  "701": ["চট্টগ্রাম", "ঢাকা"],
+                  "709": ["ঢাকা", "সিলেট"],
+                  "814": ["ঢাকা", "কক্সবাজার"]
+              }
+              for train_no in expected_routes.keys():
+                  var found_route := false
+                  var endpoints: Array = expected_routes[train_no]
+                  for item in services:
+                      if str(item["train_no"]) == str(train_no) and str(item["origin"]) == endpoints[0] and str(item["destination"]) == endpoints[1]:
+                          found_route = true
+                          break
+                  if not found_route:
+                      push_error("Verified endpoint mismatch for train " + str(train_no))
+                      quit(1)
+                      return
+              print("Validated ", services.size(), " railway timetable records and all selected route endpoints")
+              quit(0)
+          GDSCRIPT
+          godot --headless --path . --script /tmp/validate_timetable.gd
+      - name: Install Android export prerequisites
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends openjdk-17-jdk-headless wget unzip
+          export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=/usr/lib/android-sdk" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable" "$HOME/.android"
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/godot-templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          for template in android_debug.apk android_release.apk android_source.zip version.txt; do
+            source_file="$(find /tmp/godot-templates -type f -name "$template" -print -quit)"
+            if [ -z "$source_file" ]; then
+              echo "Missing Godot export template: $template"
+              exit 1
+            fi
+            cp "$source_file" "$HOME/.local/share/godot/export_templates/4.4.1.stable/$template"
+          done
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_debug.apk"
+          test -s "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_release.apk"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          yes | sdkmanager --sdk_root=/usr/lib/android-sdk --licenses
+          sdkmanager --sdk_root=/usr/lib/android-sdk --install "platforms;android-33" "build-tools;33.0.2" "platform-tools"
+          test -d /usr/lib/android-sdk/platforms/android-33
+          test -d /usr/lib/android-sdk/build-tools/33.0.2
+      - name: Import project and parse scripts
+        run: |
+          godot --headless --editor --path . --quit
+          godot --headless --path . --quit-after 2
+      - name: Launch project headlessly
+        run: godot --headless --path . --quit-after 5
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/TrainSimulatorBD.apk
+          test -s build/TrainSimulatorBD.apk
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Train-Simulator-BD-Android-APK
+          path: build/TrainSimulatorBD.apk
+          if-no-files-found: error
+          retention-days: 14
