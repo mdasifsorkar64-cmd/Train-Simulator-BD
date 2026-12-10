@@ -1,0 +1,32 @@
+# Development status — gameplay-completion
+
+This branch is a development build. No Android APK has been exported from this branch.
+
+## Implemented in the current prototype
+
+- 3D procedural Bangladesh-inspired landscape, railway track, locomotive, coaches, freight wagon, platform, passengers, signal and level crossing.
+- Acceleration and coasting based on throttle notches, gear-based speed caps, consist-mass effect, stepped service brake, brake release and emergency brake.
+- Curved track sections, camera curve-following, moving scenery, animated wheels and a selectable junction branch with a wrong-route fail state.
+- Red signal approach warning, stop-and-request-to-proceed flow, and a destination stop requirement.
+- Clear, fog, rain and storm modes; storm lightning flash and weather-dependent speed limits.
+- Offline generated engine, rolling-tone, horn and station chime audio.
+- Landscape mobile orientation, keep-screen-awake setting and a two-row touch-control grid.
+- Local JSON timetable data loaded at runtime from the project; no runtime API or internet connection is used.
+
+## Official timetable data included
+
+The local seed file contains 84 selected train-direction records from Bangladesh Railway Eastern and Western Zone intercity timetable No. 54, effective 10 March 2025. It includes service number, Bengali/English name, off-day, origin/destination and endpoint times.
+
+This is not the complete railway timetable. The current playable selection exposes six route pairs: Sirajganj Bazar–Dhaka, Dhaka–Panchagarh, Dhaka–Rajshahi, Chattogram–Dhaka, Dhaka–Sylhet and Dhaka–Cox's Bazar.
+
+## Important accuracy limits
+
+- The official timetable used here gives endpoint service information, not the full intermediate station sequence for every service. Do not invent stops or station order.
+- Precise track geometry, surveyed route distances, gauge transitions, platform numbers, junction layouts and speed restrictions still need authoritative source material.
+- The locomotive, coaches, passengers, crossing and environment are procedural prototype meshes, not production-grade scanned or authored rolling-stock assets.
+- Physics and audio are gameplay approximations, not validated Bangladesh Railway operating models or field recordings.
+- Only the selected timetable records are present; local, mail, commuter and freight services are not comprehensively catalogued.
+
+## Validation state
+
+A Godot headless validation workflow has been added. It checks the timetable JSON, imports/parses the project, and launches the project headlessly. The workflow has not yet produced a confirmed run result for this branch. No APK export is part of this validation workflow.
