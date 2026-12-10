@@ -91,8 +91,22 @@ jobs:
               quit(0)
           GDSCRIPT
           godot --headless --path . --script /tmp/validate_timetable.gd
+      - name: Install Android export prerequisites
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends openjdk-17-jdk-headless wget unzip
+          export JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=/usr/lib/android-sdk" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable" "$HOME/.android"
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/godot-templates.tpz
+          unzip -q /tmp/godot-templates.tpz -d "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          sdkmanager --sdk_root=/usr/lib/android-sdk "platforms;android-33" "build-tools;33.0.2"
       - name: Import project and parse scripts
-        run: godot --headless --editor --path . --quit
+        run: |
+          godot --headless --editor --path . --quit
+          godot --headless --path . --quit-after 2
       - name: Launch project headlessly
         run: godot --headless --path . --quit-after 5
       - name: Export Android debug APK
