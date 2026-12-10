@@ -5,6 +5,14 @@ var world_root: Node3D
 var hud: CanvasLayer
 var info: Label
 var controls: GridContainer
+var instrument_panel: Control
+var speed_gauge: ProgressBar
+var throttle_gauge: ProgressBar
+var brake_gauge: ProgressBar
+var route_progress_gauge: ProgressBar
+var gauge_speed_label: Label
+var gauge_state_label: Label
+var rear_view := false
 var stage := "logo"
 var route_name := "সিরাজগঞ্জ বাজার → ঢাকা"
 var origin_station := "সিরাজগঞ্জ বাজার"
@@ -129,6 +137,22 @@ func _process(delta: float) -> void:
             var destination_hint := " • গন্তব্য কাছে, গতি কমান" if distance_m >= 850.0 else ""
             var junction_hint := " • সঠিক লাইন নির্বাচিত" if junction_selected and junction_branch == 1 and distance_m >= 620.0 and distance_m < 720.0 else (" • জংশনে লাইন নির্বাচন করুন" if distance_m >= 620.0 and distance_m < 720.0 else "")
             info.text = "গতি %d/%d km/h • %d/1000 m • সিগন্যাল %s%s%s%s\nগিয়ার %d • থ্রটল %d • ব্রেক %d%%" % [int(speed), int(_current_speed_limit()), int(distance_m), sig, warning, destination_hint, junction_hint, gear_notch, throttle_notch, int(brake_level * 100.0)]
+            _update_gauges()
+
+func _update_gauges() -> void:
+    if is_instance_valid(gauge_speed_label):
+        gauge_speed_label.text = "গতি: %d / %d km/h" % [int(speed), int(_current_speed_limit())]
+    if is_instance_valid(speed_gauge):
+        speed_gauge.max_value = _current_speed_limit()
+        speed_gauge.value = speed
+    if is_instance_valid(throttle_gauge):
+        throttle_gauge.value = float(throttle_notch)
+    if is_instance_valid(brake_gauge):
+        brake_gauge.value = 100.0 if emergency_brake else brake_level * 100.0
+    if is_instance_valid(route_progress_gauge):
+        route_progress_gauge.value = minf(distance_m, DESTINATION_DISTANCE)
+    if is_instance_valid(gauge_state_label):
+        gauge_state_label.text = "সিগন্যাল: " + ("লাল" if signal_red and not signal_passed else "সবুজ")
 
 func _end_run(message: String) -> void:
     speed = 0.0
@@ -344,12 +368,52 @@ func _build_hud() -> void:
     info.add_theme_font_size_override("font_size", 19)
     info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     v.add_child(info)
+    instrument_panel = PanelContainer.new()
+    instrument_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+    instrument_panel.position = Vector2(-252, 12)
+    instrument_panel.custom_minimum_size = Vector2(238, 164)
+    root.add_child(instrument_panel)
+    var instruments := VBoxContainer.new()
+    instrument_panel.add_child(instruments)
+    gauge_speed_label = Label.new()
+    gauge_speed_label.text = "গতি: ০ km/h"
+    gauge_speed_label.add_theme_font_size_override("font_size", 17)
+    instruments.add_child(gauge_speed_label)
+    speed_gauge = ProgressBar.new()
+    speed_gauge.max_value = 80.0
+    speed_gauge.show_percentage = false
+    speed_gauge.custom_minimum_size = Vector2(210, 16)
+    instruments.add_child(speed_gauge)
+    var throttle_label := Label.new()
+    throttle_label.text = "থ্রটল"
+    instruments.add_child(throttle_label)
+    throttle_gauge = ProgressBar.new()
+    throttle_gauge.max_value = 5.0
+    throttle_gauge.show_percentage = false
+    throttle_gauge.custom_minimum_size = Vector2(210, 13)
+    instruments.add_child(throttle_gauge)
+    var brake_label := Label.new()
+    brake_label.text = "ব্রেক"
+    instruments.add_child(brake_label)
+    brake_gauge = ProgressBar.new()
+    brake_gauge.max_value = 100.0
+    brake_gauge.show_percentage = false
+    brake_gauge.custom_minimum_size = Vector2(210, 13)
+    instruments.add_child(brake_gauge)
+    var route_label := Label.new()
+    route_label.text = "যাত্রার অগ্রগতি"
+    instruments.add_child(route_label)
+    route_progress_gauge = ProgressBar.new()
+    route_progress_gauge.max_value = DESTINATION_DISTANCE
+    route_progress_gauge.show_percentage = false
+    route_progress_gauge.custom_minimum_size = Vector2(210, 13)
+    instruments.add_child(route_progress_gauge)
     controls = GridContainer.new()
     controls.columns = 4
     controls.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
     controls.offset_left = 12
     controls.offset_right = -12
-    controls.offset_top = -190
+    controls.offset_top = -220
     controls.offset_bottom = -12
     controls.add_theme_constant_override("h_separation", 8)
     controls.add_theme_constant_override("v_separation", 6)
@@ -372,6 +436,8 @@ func _show_stage() -> void:
         n.queue_free()
     for b in controls.get_children():
         b.queue_free()
+    if is_instance_valid(instrument_panel):
+        instrument_panel.visible = stage == "cab" or stage == "drive" or stage == "paused"
     cab_view = false
     match stage:
         "logo":
@@ -471,7 +537,7 @@ func _show_stage() -> void:
             if distance_m > 0.0:
                 _restore_drive_world()
             cam.position = Vector3(0, 3.1, 4.5)
-            cam.rotation_degrees = Vector3(-4, 0, 0)
+            cam.rotation_degrees = Vector3(-4, 180.0 if rear_view else 0.0, 0)
             cab_view = true
             info.text = "গতি %d km/h  •  দূরত্ব %d m  •  %s" % [int(speed), int(distance_m), route_name]
             if stage == "cab":
@@ -492,6 +558,7 @@ func _show_stage() -> void:
                 _button("লাইন বদল", "switch")
                 _button("হর্ন", "horn")
                 _button("সিগন্যাল", "signal_request")
+                _button("ক্যামেরা", "camera")
                 _button("Ⅱ বিরতি", "pause")
         "gameover":
             _landscape()
@@ -898,6 +965,11 @@ func _act(action: String) -> void:
             brake_level = 0.0
             emergency_brake = true
             throttle_notch = 0
+            refresh_stage = false
+        "camera":
+            rear_view = not rear_view
+            cam.rotation_degrees.y = 180.0 if rear_view else 0.0
+            info.text = "পেছনের দৃশ্য" if rear_view else "সামনের দৃশ্য"
             refresh_stage = false
         "horn":
             horn_time = 0.8
