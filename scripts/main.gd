@@ -840,6 +840,11 @@ func _act(action: String) -> void:
             stage = "cab"
             speed = 0.0
             distance_m = 0.0
+            throttle_notch = 0
+            gear_notch = 1
+            brake_level = 0.0
+            emergency_brake = false
+            junction_branch = 0
             signal_red = false
             signal_passed = false
         "next", "restart":
@@ -852,6 +857,11 @@ func _act(action: String) -> void:
             signal_red = false
             signal_passed = false
             coach_count = 5
+            throttle_notch = 0
+            gear_notch = 1
+            brake_level = 0.0
+            emergency_brake = false
+            junction_branch = 0
         "drive":
             if green_signal and doors_closed:
                 stage = "drive"
