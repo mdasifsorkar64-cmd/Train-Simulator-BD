@@ -7,7 +7,9 @@ This branch is a development build. No Android APK has been exported from this b
 - 3D procedural Bangladesh-inspired landscape, railway track, locomotive, coaches, freight wagon, platform, passengers, signal and level crossing.
 - Acceleration and coasting based on throttle notches, gear-based speed caps, consist-mass effect, stepped service brake, brake release and emergency brake.
 - Curved track sections, camera curve-following, moving scenery, animated wheels and a selectable junction branch with a wrong-route fail state.
-- Red signal approach warning, stop-and-request-to-proceed flow, and a destination stop requirement.
+- A visible in-world red/green signal that changes with the 450 m stop-and-request-to-proceed rule; passing it while moving causes failure.
+- A moving level-crossing barrier timed to the prototype travel scale, and an interactive junction switch window (620–720 m); failing to select the correct branch causes failure.
+- Destination stop requirement and completion/retry flow.
 - Clear, fog, rain and storm modes; storm lightning flash and weather-dependent speed limits.
 - Offline generated engine, rolling-tone, horn and station chime audio.
 - Landscape mobile orientation, keep-screen-awake setting and a two-row touch-control grid.
@@ -29,4 +31,4 @@ This is not the complete railway timetable. The current playable selection expos
 
 ## Validation state
 
-A Godot headless validation workflow has been added. It checks the timetable JSON, imports/parses the project, and launches the project headlessly. The workflow has not yet produced a confirmed run result for this branch. No APK export is part of this validation workflow.
+The Godot 4.4.1 headless validation workflow completed successfully on commit `bfb091a4438fc86ab4a807d1d0c47372c88f285e`: timetable JSON validation, project import/script parsing, and headless launch all passed. Subsequent gameplay changes (visible signal and junction-switch enforcement) are being revalidated. This workflow does not export an APK. No Android device rendering, touch, audio, or performance test has been completed yet.
