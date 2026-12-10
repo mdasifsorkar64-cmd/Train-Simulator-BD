@@ -121,7 +121,7 @@ func _process(delta: float) -> void:
             var sig := "লাল" if signal_red and not signal_passed else "সবুজ"
             var warning := " • সিগন্যালের জন্য ব্রেক করুন" if distance_m >= 150.0 and not signal_passed else ""
             var destination_hint := " • গন্তব্য কাছে, গতি কমান" if distance_m >= 850.0 else ""
-            var junction_hint := " • জংশনে লাইন নির্বাচন করুন" if distance_m >= 650.0 and distance_m < 720.0 else ""
+            var junction_hint := " • সঠিক লাইন নির্বাচিত" if junction_selected and junction_branch == 1 and distance_m >= 620.0 and distance_m < 720.0 else (" • জংশনে লাইন নির্বাচন করুন" if distance_m >= 620.0 and distance_m < 720.0 else "")
             info.text = "গতি %d/%d km/h • %d/1000 m • সিগন্যাল %s%s%s%s\nগিয়ার %d • থ্রটল %d • ব্রেক %d%%" % [int(speed), int(_current_speed_limit()), int(distance_m), sig, warning, destination_hint, junction_hint, gear_notch, throttle_notch, int(brake_level * 100.0)]
 
 func _end_run(message: String) -> void:
