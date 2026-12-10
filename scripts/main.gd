@@ -34,6 +34,7 @@ var crossing_gates: Array[MeshInstance3D] = []
 var throttle_notch := 0
 var gear_notch := 1
 var brake_level := 0.0
+var emergency_brake := false
 var junction_branch := 0
 var weather_mode := 0
 var junction_node: Node3D
@@ -61,7 +62,12 @@ func _process(delta: float) -> void:
         elif storm_flash_timer < 0.12:
             storm_flash_light.light_energy = 0.0
     var gear_cap := float(gear_notch) * 16.0
-    var acceleration := float(throttle_notch) * 0.42 - 0.05 - brake_level * 1.4
+    var consist_mass := 1.0 + float(coach_count) * 0.12
+    if train_name.find("মালবাহী") >= 0:
+        consist_mass += 0.8
+    var traction_force := float(throttle_notch) * 0.42 / consist_mass
+    var brake_force := (2.4 if emergency_brake else brake_level * 1.4) / consist_mass
+    var acceleration := traction_force - 0.05 - brake_force
     speed = clampf(speed + acceleration * delta * 3.6, 0.0, minf(_current_speed_limit(), gear_cap))
     if speed > 0.0:
         distance_m += speed * delta * 0.27778
@@ -763,18 +769,22 @@ func _act(action: String) -> void:
             if stage == "drive" and not (signal_red and not signal_passed):
                 throttle_notch = mini(throttle_notch + 1, 5)
                 brake_level = 0.0
+                emergency_brake = false
             elif signal_red:
                 info.text = "লাল সিগন্যাল! আগে থামুন।"
             refresh_stage = false
         "brake":
             brake_level = minf(brake_level + 0.2, 1.0)
+            emergency_brake = false
             throttle_notch = 0
             refresh_stage = false
         "release_brake":
             brake_level = 0.0
+            emergency_brake = false
             refresh_stage = false
         "emergency":
-            brake_level = 1.0
+            brake_level = 0.0
+            emergency_brake = true
             throttle_notch = 0
             refresh_stage = false
         "horn":
@@ -850,6 +860,7 @@ func _act(action: String) -> void:
                 throttle_notch = 0
                 gear_notch = 1
                 brake_level = 0.0
+                emergency_brake = false
                 junction_branch = 0
                 signal_red = false
                 signal_passed = false
