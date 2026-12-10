@@ -433,6 +433,8 @@ func _show_stage() -> void:
             _track()
             _station()
             _locomotive(Vector3(0, 0, -5), true)
+            for i in range(coach_count):
+                _passenger_coach(Vector3(0, 0, float(i) * 4.5 + 1.0))
             if not boarded:
                 for i in range(7):
                     _person(Vector3(3.0 + float(i % 2) * 0.7, 0, -7.0 + float(i) * 2.0), i)
@@ -781,7 +783,22 @@ func _label3d(value: String, pos: Vector3, font_size: int) -> void:
 func _act(action: String) -> void:
     var refresh_stage := true
     match action:
-        "start": stage = "route"
+        "start":
+            stage = "route"
+            speed = 0.0
+            distance_m = 0.0
+            boarded = false
+            doors_closed = false
+            green_signal = false
+            signal_red = false
+            signal_passed = false
+            throttle_notch = 0
+            gear_notch = 1
+            brake_level = 0.0
+            emergency_brake = false
+            junction_branch = 0
+            junction_selected = false
+            coach_count = 5
         "route1":
             _choose_route("775")
         "route2":
