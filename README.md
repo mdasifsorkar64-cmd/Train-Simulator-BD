@@ -22,6 +22,6 @@ The data does not yet contain every train or verified intermediate station seque
 
 ## Build and validation
 
-GitHub Actions validates the project and exports an ARM64 Android debug APK artifact for device testing. The APK is debug-signed and is not a Play Store release. Android device rendering, touch, audio and performance still require testing.
+GitHub Actions validates the project and exports an ARM64 Android debug APK artifact for device testing. The APK is debug-signed and is not a Play Store release. No runtime network permission is requested. Android device rendering, touch, audio and performance still require testing.
 
 See [development status](docs/DEVELOPMENT_STATUS.md) for implemented systems and known accuracy limits.
