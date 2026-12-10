@@ -18,6 +18,7 @@ var paused_from_drive := false
 var train_visual: Node3D
 var cab_view := false
 var moving_nodes: Array[Node3D] = []
+var wheel_nodes: Array[MeshInstance3D] = []
 var signal_red := false
 var signal_passed := false
 var game_message := ""
@@ -61,6 +62,9 @@ func _process(delta: float) -> void:
     speed = clampf(speed + acceleration * delta * 3.6, 0.0, minf(_current_speed_limit(), gear_cap))
     if speed > 0.0:
         distance_m += speed * delta * 0.27778
+        for wheel in wheel_nodes:
+            if is_instance_valid(wheel):
+                wheel.rotate_x(speed * delta * 0.12)
         for item in moving_nodes:
             if is_instance_valid(item):
                 item.position.z += speed * delta * 0.06
@@ -291,6 +295,7 @@ func _button(caption: String, action: String) -> void:
 
 func _show_stage() -> void:
     moving_nodes.clear()
+    wheel_nodes.clear()
     for n in world_root.get_children():
         n.queue_free()
     for b in controls.get_children():
@@ -496,6 +501,8 @@ func _wheel(parent: Node3D, pos: Vector3) -> void:
     mat.metallic = 0.65
     m.material_override = mat
     parent.add_child(m)
+    if stage == "drive":
+        wheel_nodes.append(m)
 
 func _station() -> void:
     _box(world_root, Vector3(4.2, 0.2, -1), Vector3(4.2, 0.42, 22), Color(0.56, 0.58, 0.59))
