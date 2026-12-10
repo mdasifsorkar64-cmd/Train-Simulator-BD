@@ -1,0 +1,104 @@
+{
+  "dataset_name": "Bangladesh Railway selected western-zone intercity services",
+  "source_document": "Western Zone timetable No. 54",
+  "effective_date": "2025-03-10",
+  "source_page": "https://railway.gov.bd/pages/static-pages/691997b8933eb65569dde71d",
+  "source_pdf": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-railway/2024/12/59b5aa56840546f1a05b0741b8cca044.pdf",
+  "data_policy": "Only train numbers, service names, weekly off-days, endpoints and departure/arrival times transcribed from the official timetable. Intermediate stops, track geometry, platform numbers and exact distances are not asserted here.",
+  "services": [
+    {
+      "train_no": "775",
+      "name_bn": "সিরাজগঞ্জ এক্সপ্রেস",
+      "name_en": "Sirajganj Express",
+      "off_day": "শনিবার",
+      "origin": "সিরাজগঞ্জ বাজার",
+      "departure": "06:00",
+      "destination": "ঢাকা",
+      "arrival": "10:15",
+      "direction": "Sirajganj Bazar to Dhaka"
+    },
+    {
+      "train_no": "776",
+      "name_bn": "সিরাজগঞ্জ এক্সপ্রেস",
+      "name_en": "Sirajganj Express",
+      "off_day": "শনিবার",
+      "origin": "ঢাকা",
+      "departure": "16:15",
+      "destination": "সিরাজগঞ্জ বাজার",
+      "arrival": "20:10",
+      "direction": "Dhaka to Sirajganj Bazar"
+    },
+    {
+      "train_no": "705",
+      "name_bn": "একতা এক্সপ্রেস",
+      "name_en": "Ekota Express",
+      "off_day": null,
+      "origin": "ঢাকা",
+      "departure": "10:15",
+      "destination": "পঞ্চগড়",
+      "arrival": "21:00",
+      "direction": "Dhaka to Panchagarh"
+    },
+    {
+      "train_no": "706",
+      "name_bn": "একতা এক্সপ্রেস",
+      "name_en": "Ekota Express",
+      "off_day": null,
+      "origin": "পঞ্চগড়",
+      "departure": "21:10",
+      "destination": "ঢাকা",
+      "arrival": "07:20",
+      "direction": "Panchagarh to Dhaka"
+    },
+    {
+      "train_no": "759",
+      "name_bn": "পদ্মা এক্সপ্রেস",
+      "name_en": "Padma Express",
+      "off_day": "মঙ্গলবার",
+      "origin": "ঢাকা",
+      "departure": "22:45",
+      "destination": "রাজশাহী",
+      "arrival": "04:00",
+      "direction": "Dhaka to Rajshahi"
+    },
+    {
+      "train_no": "760",
+      "name_bn": "পদ্মা এক্সপ্রেস",
+      "name_en": "Padma Express",
+      "off_day": "মঙ্গলবার",
+      "origin": "রাজশাহী",
+      "departure": "16:00",
+      "destination": "ঢাকা",
+      "arrival": "21:15",
+      "direction": "Rajshahi to Dhaka"
+    },
+    {
+      "train_no": "769",
+      "name_bn": "ধূমকেতু এক্সপ্রেস",
+      "name_en": "Dhumketu Express",
+      "off_day": "বৃহস্পতিবার",
+      "origin": "ঢাকা",
+      "departure": "06:00",
+      "destination": "রাজশাহী",
+      "arrival": "11:40",
+      "direction": "Dhaka to Rajshahi"
+    },
+    {
+      "train_no": "770",
+      "name_bn": "ধূমকেতু এক্সপ্রেস",
+      "name_en": "Dhumketu Express",
+      "off_day": "বুধবার",
+      "origin": "রাজশাহী",
+      "departure": "23:20",
+      "destination": "ঢাকা",
+      "arrival": "04:40",
+      "direction": "Rajshahi to Dhaka"
+    }
+  ],
+  "network_reference": {
+    "reported_station_count": 533,
+    "reported_route_km": 3421.887,
+    "reference_year": "2022-2023",
+    "source": "Bangladesh Railway Information Book 2023"
+  }
+}
